@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { resolve, join } from "node:path";
+
+const ROOT = resolve(import.meta.dirname, "../..");
+const MP_DIR = resolve(ROOT, "miniprogram");
+
+test("app.json 页面路径与 TabBar 路径四件套完整且可解析", () => {
+  const appJson = JSON.parse(readFileSync(resolve(MP_DIR, "app.json"), "utf-8"));
+  assert.ok(Array.isArray(appJson.pages) && appJson.pages.length === 6);
+
+  for (const pagePath of appJson.pages) {
+    for (const ext of [".js", ".json", ".wxml", ".wxss"]) {
+      const file = resolve(MP_DIR, `${pagePath}${ext}`);
+      assert.equal(existsSync(file), true, `缺少页面文件: ${pagePath}${ext}`);
+    }
+    const pageJson = JSON.parse(readFileSync(resolve(MP_DIR, `${pagePath}.json`), "utf-8"));
+    const comps = pageJson.usingComponents || {};
+    for (const compRel of Object.values(comps)) {
+      const compPath = String(compRel).replace(/^\//, "");
+      for (const ext of [".js", ".json", ".wxml", ".wxss"]) {
+        assert.equal(
+          existsSync(resolve(MP_DIR, `${compPath}${ext}`)),
+          true,
+          `缺少组件文件: ${compPath}${ext}`,
+        );
+      }
+    }
+  }
+
+  for (const tab of appJson.tabBar.list) {
+    assert.ok(appJson.pages.includes(tab.pagePath), `Tab 页面不在 pages 中: ${tab.pagePath}`);
+  }
+});
+
+test("app.json 正确声明微信隐私定位权限与降级接口", () => {
+  const appJson = JSON.parse(readFileSync(resolve(MP_DIR, "app.json"), "utf-8"));
+  assert.ok(appJson.requiredPrivateInfos.includes("getLocation"));
+  assert.ok(appJson.requiredPrivateInfos.includes("getFuzzyLocation"));
+  assert.ok(appJson.requiredPrivateInfos.includes("chooseLocation"));
+});
+
+test("miniprogram 目录所有 JSON 文件语法合法", () => {
+  function walkJson(dir) {
+    const out = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walkJson(full));
+      else if (entry.name.endsWith(".json")) out.push(full);
+    }
+    return out;
+  }
+
+  const jsonFiles = walkJson(MP_DIR);
+  assert.ok(jsonFiles.length >= 10);
+  for (const file of jsonFiles) {
+    assert.doesNotThrow(() => JSON.parse(readFileSync(file, "utf-8")), `JSON 解析失败: ${file}`);
+  }
+});
