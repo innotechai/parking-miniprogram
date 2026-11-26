@@ -1,6 +1,6 @@
-// 小程序全局配置：填入真实 Supabase 项目信息后自动切换为线上模式
-const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+// 小程序全局配置：已连接新建的 Supabase 项目（parking-miniprogram）
+const SUPABASE_URL = "https://afnzsfaoxgacdrdmdgcq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_X8B64htGC8YAfhY4LqzZtg_kwepkf1D";
 
 const isPlaceholder =
   !SUPABASE_URL ||
