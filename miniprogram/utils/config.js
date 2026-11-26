@@ -11,6 +11,9 @@ module.exports = {
   CLOUD_ENV_ID,
   CLOUD_FUNCTION_NAME,
   USE_MOCK_DATA: isPlaceholder,
+  // 微信流量主广告位 ID（开通流量主后填入；会员自动隐藏所有广告）
+  AD_UNIT_ID_HOME: "",
+  AD_UNIT_ID_DETAIL: "",
   DEFAULT_CITY: "北京市",
   DEFAULT_COORDS: { lng: 116.4586, lat: 39.9096 },
   SUPPORTED_CITIES: ["北京市", "深圳市", "上海市", "广州市"],

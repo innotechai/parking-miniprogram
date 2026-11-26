@@ -1,0 +1,13 @@
+<view wx:if="{{!isVip}}" class="ad-wrapper">
+  <!-- 配置微信流量主广告位 ID 后渲染原生广告 -->
+  <ad wx:if="{{unitId}}" unit-id="{{unitId}}" ad-type="banner" />
+
+  <!-- 未填流量主 ID 时的轻量可点击提示位（便于预览免广告效果） -->
+  <view wx:else class="ad-placeholder" bindtap="onGoVip">
+    <view class="ad-left">
+      <text class="ad-tag">广告</text>
+      <text class="ad-text">发车场赚积分兑会员，或 ¥9.9 享终身免广告</text>
+    </view>
+    <text class="ad-cta">去免广告 ›</text>
+  </view>
+</view>

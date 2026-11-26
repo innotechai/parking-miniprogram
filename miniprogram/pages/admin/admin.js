@@ -102,7 +102,7 @@ Page({
     }
 
     try {
-      await callFunction(
+      const res = await callFunction(
         "admin-review",
         {
           action: "review_parking",
@@ -113,9 +113,10 @@ Page({
         { requireAuth: true },
       );
       getApp().globalData.needRefreshHome = true;
+      const reward = res && res.reward_points_granted ? `，已奖发布者 +${res.reward_points_granted} 积分` : "";
       wx.showToast({
-        title: decision === "verified" ? "已核实通过" : "已下架",
-        icon: "success",
+        title: decision === "verified" ? `已核实通过${reward}` : "已下架",
+        icon: "none",
       });
       this.setData({ editingId: "" });
       this.loadData();

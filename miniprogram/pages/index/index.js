@@ -35,6 +35,8 @@ Page({
     totalCount: 0,
     availableCities: [],
     useMockData: config.USE_MOCK_DATA,
+    isVip: false,
+    adUnitId: config.AD_UNIT_ID_HOME,
 
     // 筛选与自然语言解析条件
     selectedPolicies: [],
@@ -76,6 +78,8 @@ Page({
   },
 
   onShow() {
+    const user = app.globalData.user;
+    this.setData({ isVip: Boolean(user && user.is_vip) });
     if (app.globalData.needRefreshHome) {
       app.globalData.needRefreshHome = false;
       this.loadParkingList(true);

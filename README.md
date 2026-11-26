@@ -52,6 +52,7 @@ parking-miniprogram/
    - `AI_API_KEY`：外部大模型 API Key
    - `AI_TEXT_MODEL`：文本模型名（如 `qwen-turbo`）
    - `AI_VISION_MODEL`：视觉模型名（如 `qwen-vl-plus`）
+   - `WX_PAY_SUB_MCH_ID`：（选填）微信支付特约/云支付商户号，配置后自动启用 **¥9.9 终身免广告会员** 微信支付下单与自动回调发货（流量主广告位 ID 在 `miniprogram/utils/config.js` 的 `AD_UNIT_ID_HOME` / `AD_UNIT_ID_DETAIL` 中配置，会员自动免广告）
 
 ### 第 4 步：一键初始化数据库集合与 12 条种子数据
 在「云开发控制台 → 云函数 → `parking-api` → 云端测试」中，输入以下测试参数点击「运行测试」：

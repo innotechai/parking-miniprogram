@@ -92,6 +92,9 @@
         <view class="section-title">车主攻略与简介</view>
         <text class="desc-text">{{lot.description}}</text>
       </view>
+
+      <!-- 会员自动免广告 -->
+      <ad-banner isVip="{{isVip}}" unitId="{{adUnitId}}" />
     </view>
 
     <!-- 底部固定操作栏 -->

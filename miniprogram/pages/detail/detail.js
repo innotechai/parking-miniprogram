@@ -1,3 +1,4 @@
+const config = require("../../utils/config");
 const { callFunction } = require("../../utils/request");
 const {
   formatDistance,
@@ -27,6 +28,8 @@ Page({
     policyLabels: [],
     chargerText: "",
     distanceText: "",
+    isVip: false,
+    adUnitId: config.AD_UNIT_ID_DETAIL,
   },
 
   onLoad(options) {
@@ -36,6 +39,8 @@ Page({
   },
 
   onShow() {
+    const user = getApp().globalData.user;
+    this.setData({ isVip: Boolean(user && user.is_vip) });
     if (this.data.parkingId) {
       this.loadDetail();
     }

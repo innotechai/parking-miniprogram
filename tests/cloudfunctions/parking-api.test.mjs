@@ -321,3 +321,133 @@ test("submit-correction 与 admin-review 权限校验、核实通过及采纳纠
   assert.equal(lotAfterCorr.hourly_price, 12);
   assert.equal(lotAfterCorr.pending_correction_count, 0);
 });
+
+test("积分激励与免广告会员闭环：核实奖2分(防重) -> 20分兑月卡(顺延) -> 9.9元支付回调升终身会员", async () => {
+  const mock = createMockWxCloud("wx_creator");
+  // 模拟微信云支付 unifiedOrder
+  mock.cloud.cloudPay = {
+    async unifiedOrder(params) {
+      assert.equal(params.totalFee, 990);
+      return { payment: { timeStamp: "123", nonceStr: "abc", package: "prepay_id=1", signType: "MD5", paySign: "sig" } };
+    },
+  };
+
+  await handleCloudEvent({ action: "auth-wechat" }, { cloud: mock.cloud, env: TEST_ENV });
+
+  // 1. 普通用户发布车场
+  const pubRes = await handleCloudEvent(
+    {
+      action: "submit-parking",
+      payload: {
+        name: "积分奖励测试车场",
+        city: "深圳市",
+        address: "南山区测试大道88号",
+        lng: 113.94,
+        lat: 22.52,
+        fee_desc: "半小时免费，5元/小时",
+        has_charger: false,
+      },
+    },
+    { cloud: mock.cloud, env: TEST_ENV, fetchFn: PASS_AI_FETCH },
+  );
+  assert.equal(pubRes.ok, true);
+  const parkingId = pubRes.data.parking.id;
+
+  // 2. 切换管理员核实通过，奖励发布者 +2 积分
+  mock.setOpenid("wx_admin");
+  await handleCloudEvent({ action: "auth-wechat" }, { cloud: mock.cloud, env: TEST_ENV });
+  mock.store.users.find((u) => u.openid === "wx_admin").role = "admin";
+
+  const verify1 = await handleCloudEvent(
+    { action: "admin-review", payload: { action: "review_parking", parking_id: parkingId, decision: "verified" } },
+    { cloud: mock.cloud, env: TEST_ENV },
+  );
+  assert.equal(verify1.ok, true);
+  assert.equal(verify1.data.reward_points_granted, 2);
+
+  // 重复核实同一车场绝不重复发放积分
+  const verify2 = await handleCloudEvent(
+    { action: "admin-review", payload: { action: "review_parking", parking_id: parkingId, decision: "verified" } },
+    { cloud: mock.cloud, env: TEST_ENV },
+  );
+  assert.equal(verify2.data.reward_points_granted, 0);
+
+  // 3. 切回普通用户，验证积分=2且不足20时不可兑换
+  mock.setOpenid("wx_creator");
+  const lowRedeem = await handleCloudEvent(
+    { action: "user-data", payload: { action: "redeem_monthly_vip" } },
+    { cloud: mock.cloud, env: TEST_ENV },
+  );
+  assert.equal(lowRedeem.ok, false);
+  assert.equal(lowRedeem.code, "INSUFFICIENT_POINTS");
+
+  // 补齐到 40 积分测试连续两次兑换月度会员（第二次自动顺延30天）
+  const creatorDoc = mock.store.users.find((u) => u.openid === "wx_creator");
+  assert.equal(creatorDoc.points, 2);
+  creatorDoc.points = 40;
+
+  const redeem1 = await handleCloudEvent(
+    { action: "user-data", payload: { action: "redeem_monthly_vip" } },
+    { cloud: mock.cloud, env: TEST_ENV },
+  );
+  assert.equal(redeem1.ok, true);
+  assert.equal(redeem1.data.user.points, 20);
+  assert.equal(redeem1.data.user.membership_type, "monthly");
+  assert.equal(redeem1.data.user.is_vip, true);
+  const firstExpireMs = new Date(redeem1.data.user.membership_expire_at).getTime();
+
+  const redeem2 = await handleCloudEvent(
+    { action: "user-data", payload: { action: "redeem_monthly_vip" } },
+    { cloud: mock.cloud, env: TEST_ENV },
+  );
+  assert.equal(redeem2.ok, true);
+  assert.equal(redeem2.data.user.points, 0);
+  const secondExpireMs = new Date(redeem2.data.user.membership_expire_at).getTime();
+  assert.ok(secondExpireMs - firstExpireMs >= 29 * 24 * 3600 * 1000, "第二次兑换应在原到期日基础上顺延30天");
+
+  // 4. 创建 9.9 元（990 分）终身会员订单并模拟微信云支付回调
+  const envWithPay = { ...TEST_ENV, WX_PAY_SUB_MCH_ID: "1600000001" };
+  const orderRes = await handleCloudEvent(
+    { action: "user-data", payload: { action: "create_lifetime_order" } },
+    { cloud: mock.cloud, env: envWithPay },
+  );
+  assert.equal(orderRes.ok, true);
+  assert.equal(orderRes.data.amount_fen, 990);
+  assert.ok(orderRes.data.payment);
+
+  // 金额篡改回调必须拒绝
+  const badCb = await handleCloudEvent(
+    { returnCode: "SUCCESS", resultCode: "SUCCESS", outTradeNo: orderRes.data.out_trade_no, totalFee: 1 },
+    { cloud: mock.cloud, env: envWithPay },
+  );
+  assert.equal(badCb.errcode, -1);
+
+  // 正确 990 分支付回调自动升级终身会员
+  const goodCb = await handleCloudEvent(
+    { returnCode: "SUCCESS", resultCode: "SUCCESS", outTradeNo: orderRes.data.out_trade_no, totalFee: 990 },
+    { cloud: mock.cloud, env: envWithPay },
+  );
+  assert.equal(goodCb.errcode, 0);
+
+  const profileRes = await handleCloudEvent(
+    { action: "user-data", payload: { action: "get_profile" } },
+    { cloud: mock.cloud, env: envWithPay },
+  );
+  assert.equal(profileRes.data.user.membership_type, "lifetime");
+  assert.equal(profileRes.data.user.is_vip, true);
+
+  // 终身会员不可再消耗积分兑换月卡或重复购买
+  creatorDoc.points = 20;
+  const dupRedeem = await handleCloudEvent(
+    { action: "user-data", payload: { action: "redeem_monthly_vip" } },
+    { cloud: mock.cloud, env: envWithPay },
+  );
+  assert.equal(dupRedeem.ok, false);
+  assert.equal(dupRedeem.code, "ALREADY_LIFETIME_VIP");
+
+  const logsRes = await handleCloudEvent(
+    { action: "user-data", payload: { action: "my_point_logs" } },
+    { cloud: mock.cloud, env: envWithPay },
+  );
+  assert.equal(logsRes.data.items.length, 3); // 1次+2发奖 + 2次-20兑换
+});

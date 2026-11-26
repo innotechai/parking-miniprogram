@@ -1,7 +1,8 @@
 {
   "usingComponents": {
     "parking-card": "/components/parking-card/index",
-    "filter-bar": "/components/filter-bar/index"
+    "filter-bar": "/components/filter-bar/index",
+    "ad-banner": "/components/ad-banner/index"
   },
   "enablePullDownRefresh": true,
   "navigationBarTitleText": "省钱停 · 找便宜车位"

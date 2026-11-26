@@ -1,4 +1,6 @@
 {
-  "usingComponents": {},
+  "usingComponents": {
+    "ad-banner": "/components/ad-banner/index"
+  },
   "navigationBarTitleText": "停车场详情"
 }

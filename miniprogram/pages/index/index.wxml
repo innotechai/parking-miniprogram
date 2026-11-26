@@ -60,6 +60,7 @@
     <view wx:if="{{loading}}" class="state-box">正在搜索附近省钱停车场...</view>
 
     <block wx:elif="{{parkingList.length > 0}}">
+      <ad-banner isVip="{{isVip}}" unitId="{{adUnitId}}" />
       <view class="result-meta">共找到 {{totalCount}} 个停车场</view>
       <parking-card
         wx:for="{{parkingList}}"

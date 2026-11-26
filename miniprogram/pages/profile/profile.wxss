@@ -71,6 +71,132 @@
   padding: 20rpx 24rpx 60rpx;
 }
 
+.vip-card {
+  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  color: #FFFFFF;
+}
+
+.vip-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #FDE68A;
+}
+
+.vip-sub {
+  display: block;
+  font-size: 22rpx;
+  color: #CBD5E1;
+  margin-top: 4rpx;
+}
+
+.points-badge {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 14rpx;
+  padding: 10rpx 20rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.points-num {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #34D399;
+  line-height: 1.1;
+}
+
+.points-unit {
+  font-size: 20rpx;
+  color: #CBD5E1;
+}
+
+.progress-wrap {
+  margin-bottom: 18rpx;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 12rpx;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 999rpx;
+  overflow: hidden;
+  margin-bottom: 8rpx;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10B981 0%, #FBBF24 100%);
+  border-radius: 999rpx;
+}
+
+.progress-tip {
+  font-size: 21rpx;
+  color: #94A3B8;
+}
+
+.vip-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14rpx;
+}
+
+.vip-btn-redeem {
+  text-align: center;
+  padding: 16rpx 10rpx;
+  border-radius: 14rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #CBD5E1;
+}
+
+.vip-btn-redeem-on {
+  background-color: #10B981;
+  color: #FFFFFF;
+}
+
+.vip-btn-lifetime {
+  text-align: center;
+  padding: 16rpx 10rpx;
+  border-radius: 14rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+  color: #451A03;
+}
+
+.vip-btn-disabled {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FDE68A;
+}
+
+.point-log-left {
+  flex: 1;
+  padding-right: 16rpx;
+}
+
+.point-remark {
+  display: block;
+  font-size: 26rpx;
+  color: #0F172A;
+  margin-bottom: 4rpx;
+}
+
+.point-delta {
+  font-size: 32rpx;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.delta-plus {
+  color: #10B981;
+}
+
+.delta-minus {
+  color: #F59E0B;
+}
+
 .admin-entry {
   background: linear-gradient(90deg, #ECFDF5 0%, #EFF6FF 100%);
   border: 1rpx solid #A7F3D0;

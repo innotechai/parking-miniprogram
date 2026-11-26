@@ -300,8 +300,23 @@ const state = {
     openid: "mock_openid_demo",
     nickname: "演示车主",
     role: "user",
+    points: 18,
+    total_points_earned: 18,
+    membership_type: "none",
+    membership_expire_at: null,
+    is_vip: false,
   },
-  parkingLots: seedParkingLots.map((item) => ({ ...item })),
+  pointLogs: [
+    {
+      id: "pl-demo-1",
+      user_openid: "mock_openid_demo",
+      delta: 2,
+      type: "publish_verified",
+      remark: "发布车场「朝阳合生汇地下车库」核实通过奖励（演示记录）",
+      created_at: "2026-11-24T10:00:00Z",
+    },
+  ],
+  parkingLots: seedParkingLots.map((item) => ({ ...item, reward_granted: item.status === "verified" })),
   corrections: [
     {
       id: "corr-demo-1",
@@ -618,6 +633,58 @@ async function handleMockCall(name, payload = {}) {
       state.user.nickname = payload.nickname;
       return { user: { ...state.user } };
     }
+    if (payload.action === "get_profile") {
+      return { user: { ...state.user } };
+    }
+    if (payload.action === "my_point_logs") {
+      return {
+        items: state.pointLogs.filter((l) => l.user_openid === state.user.openid),
+      };
+    }
+    if (payload.action === "redeem_monthly_vip") {
+      if (state.user.membership_type === "lifetime") {
+        throw new Error("您已是终身会员，无需再兑换月度会员");
+      }
+      if (state.user.points < 20) {
+        throw new Error(`当前积分不足（${state.user.points}/20），还差 ${20 - state.user.points} 积分可兑换 1 个月会员`);
+      }
+      const now = Date.now();
+      const base =
+        state.user.membership_type === "monthly" &&
+        state.user.membership_expire_at &&
+        new Date(state.user.membership_expire_at).getTime() > now
+          ? new Date(state.user.membership_expire_at).getTime()
+          : now;
+      state.user.points -= 20;
+      state.user.membership_type = "monthly";
+      state.user.membership_expire_at = new Date(base + 30 * 24 * 3600 * 1000).toISOString();
+      state.user.is_vip = true;
+      state.pointLogs.unshift({
+        id: `pl-${Date.now()}`,
+        user_openid: state.user.openid,
+        delta: -20,
+        type: "redeem_monthly",
+        remark: "兑换 30 天免广告会员",
+        created_at: new Date().toISOString(),
+      });
+      return { user: { ...state.user } };
+    }
+    if (payload.action === "create_lifetime_order") {
+      if (state.user.membership_type === "lifetime") {
+        throw new Error("您已是终身会员，无需重复开通");
+      }
+      return {
+        out_trade_no: `MOCK_VIP_${Date.now()}`,
+        amount_fen: 990,
+        mock_pay: true,
+      };
+    }
+    if (payload.action === "mock_confirm_lifetime_pay") {
+      state.user.membership_type = "lifetime";
+      state.user.membership_expire_at = null;
+      state.user.is_vip = true;
+      return { user: { ...state.user } };
+    }
     if (payload.action === "mock_toggle_role") {
       state.user.role = state.user.role === "admin" ? "user" : "admin";
       return { user: { ...state.user } };
@@ -633,10 +700,31 @@ async function handleMockCall(name, payload = {}) {
     }
     if (payload.action === "review_parking") {
       const lot = state.parkingLots.find((l) => l.id === payload.parking_id);
+      let rewardPointsGranted = 0;
       if (lot) {
-        Object.assign(lot, payload.updates || {}, { status: payload.decision });
+        const shouldReward =
+          payload.decision === "verified" &&
+          lot.status === "unverified" &&
+          !lot.reward_granted;
+        Object.assign(lot, payload.updates || {}, {
+          status: payload.decision,
+          ...(shouldReward ? { reward_granted: true } : {}),
+        });
+        if (shouldReward) {
+          state.user.points += 2;
+          state.user.total_points_earned += 2;
+          state.pointLogs.unshift({
+            id: `pl-${Date.now()}`,
+            user_openid: state.user.openid,
+            delta: 2,
+            type: "publish_verified",
+            remark: `发布车场「${lot.name}」核实通过奖励`,
+            created_at: new Date().toISOString(),
+          });
+          rewardPointsGranted = 2;
+        }
       }
-      return { item: lot };
+      return { item: lot, reward_points_granted: rewardPointsGranted };
     }
     if (payload.action === "list_corrections") {
       return {

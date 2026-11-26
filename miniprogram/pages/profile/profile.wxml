@@ -15,7 +15,7 @@
     </view>
 
     <view wx:if="{{useMockData}}" class="mock-switch-row row-between">
-      <text class="mock-tip">演示模式：可体验审核台功能</text>
+      <text class="mock-tip">演示模式：核实车场可体验 +2 积分与兑换</text>
       <view class="mock-btn" bindtap="onMockToggleAdmin">
         {{user.role === 'admin' ? '切回普通车主' : '体验管理员'}}
       </view>
@@ -23,11 +23,44 @@
   </view>
 
   <view class="content-wrap">
+    <!-- 积分与免广告会员权益卡 -->
+    <view class="card vip-card">
+      <view class="row-between" style="margin-bottom:14rpx;">
+        <view>
+          <text class="vip-title">{{vipInfo.vipTitle}}</text>
+          <text class="vip-sub">{{vipInfo.vipSub}}</text>
+        </view>
+        <view class="points-badge">
+          <text class="points-num">{{vipInfo.points}}</text>
+          <text class="points-unit">积分</text>
+        </view>
+      </view>
+
+      <!-- 积分兑换进度条 -->
+      <view wx:if="{{!vipInfo.isLifetime}}" class="progress-wrap">
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{vipInfo.progressPercent}}%;"></view>
+        </view>
+        <text class="progress-tip">{{vipInfo.points}} / 20 积分（发布车场核实通过奖 +2 积分）</text>
+      </view>
+
+      <view class="vip-actions">
+        <view
+          class="vip-btn-redeem {{vipInfo.canRedeem ? 'vip-btn-redeem-on' : ''}}"
+          bindtap="onRedeemMonthlyVip"
+        >20积分兑1个月免广告</view>
+        <view
+          class="vip-btn-lifetime {{vipInfo.isLifetime ? 'vip-btn-disabled' : ''}}"
+          bindtap="onBuyLifetimeVip"
+        >{{vipInfo.isLifetime ? '已享终身免广告' : '¥9.9 终身免广告'}}</view>
+      </view>
+    </view>
+
     <!-- 管理员审核台入口 -->
     <view wx:if="{{user.role === 'admin'}}" class="card admin-entry row-between" bindtap="onGoAdmin">
       <view>
         <text class="admin-title">🛡️ 管理员审核台</text>
-        <text class="muted">核实待审车场、处理车主政策纠错工单</text>
+        <text class="muted">核实待审车场（自动发 +2 积分）、处理纠错工单</text>
       </view>
       <text class="admin-arrow">进入 ›</text>
     </view>
@@ -49,6 +82,11 @@
         data-tab="favorites"
         bindtap="onTabChange"
       >我的收藏</view>
+      <view
+        class="tab-item {{activeTab === 'points' ? 'tab-active' : ''}}"
+        data-tab="points"
+        bindtap="onTabChange"
+      >积分明细</view>
     </view>
 
     <!-- 列表内容 -->
@@ -85,7 +123,7 @@
       </view>
     </block>
 
-    <block wx:else>
+    <block wx:elif="{{activeTab === 'corrections'}}">
       <view
         wx:for="{{items}}"
         wx:key="id"
@@ -100,6 +138,16 @@
         <text class="corr-types">{{item.typeLabels}}</text>
         <text class="fee-preview" style="display:block;margin-top:8rpx;">{{item.content}}</text>
         <text wx:if="{{item.reviewer_note}}" class="reviewer-note">处理备注：{{item.reviewer_note}}</text>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view wx:for="{{items}}" wx:key="id" class="card point-log-card row-between">
+        <view class="point-log-left">
+          <text class="point-remark">{{item.remark}}</text>
+          <text class="muted">{{item.dateText}}</text>
+        </view>
+        <text class="point-delta {{item.delta > 0 ? 'delta-plus' : 'delta-minus'}}">{{item.deltaText}}</text>
       </view>
     </block>
   </view>

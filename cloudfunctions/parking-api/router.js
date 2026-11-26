@@ -2,8 +2,12 @@
 const {
   DEFAULT_CITY,
   DUPLICATE_CHECK_RADIUS_M,
+  LIFETIME_VIP_PRICE_FEN,
   MAX_CORRECTION_PER_HOUR,
   MAX_PUBLISH_PER_HOUR,
+  MONTHLY_VIP_COST_POINTS,
+  MONTHLY_VIP_DAYS,
+  PUBLISH_REWARD_POINTS,
 } = require("./shared/constants");
 const { haversineMeters } = require("./shared/geo");
 const { geocodeLandmark, reverseGeocode } = require("./shared/lbs");
@@ -22,6 +26,8 @@ const COLLECTIONS = [
   "users",
   "user_favorites",
   "audit_logs",
+  "point_logs",
+  "membership_orders",
 ];
 
 const EDITABLE_PARKING_FIELDS = [
@@ -49,6 +55,34 @@ function fail(error, code = "BAD_REQUEST", extra = {}) {
 function normalizeDoc(doc) {
   if (!doc) return null;
   return { ...doc, id: doc._id || doc.id };
+}
+
+function isActiveMember(userDoc, now = new Date()) {
+  if (!userDoc) return false;
+  if (userDoc.membership_type === "lifetime") return true;
+  if (
+    userDoc.membership_type === "monthly" &&
+    userDoc.membership_expire_at &&
+    new Date(userDoc.membership_expire_at).getTime() > now.getTime()
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function formatUserProfile(userDoc, now = new Date()) {
+  const membershipType = userDoc.membership_type || "none";
+  return {
+    id: userDoc._id || userDoc.id,
+    openid: userDoc.openid,
+    nickname: userDoc.nickname || "热心车主",
+    role: userDoc.role === "admin" ? "admin" : "user",
+    points: Number(userDoc.points || 0),
+    total_points_earned: Number(userDoc.total_points_earned || 0),
+    membership_type: membershipType,
+    membership_expire_at: userDoc.membership_expire_at || null,
+    is_vip: isActiveMember(userDoc, now),
+  };
 }
 
 function pickParkingUpdates(raw) {
@@ -161,6 +195,44 @@ async function handleCloudEvent(event = {}, deps = {}) {
   const wxContext = cloud.getWXContext() || {};
   const openid = wxContext.OPENID || "";
 
+  // 0. 微信云支付成功异步回调（9.9 元终身会员自动发货）
+  if (event.outTradeNo && event.returnCode) {
+    if (event.returnCode !== "SUCCESS" || event.resultCode !== "SUCCESS") {
+      return { errcode: 0, errmsg: "IGNORED" };
+    }
+    const orderRes = await db
+      .collection("membership_orders")
+      .where({ out_trade_no: event.outTradeNo })
+      .limit(1)
+      .get();
+    const order = (orderRes.data || [])[0];
+    if (!order || order.status === "paid") {
+      return { errcode: 0, errmsg: "SUCCESS" };
+    }
+    // 严格核对实付金额（990 分 = 9.9 元）
+    if (Number(event.totalFee) !== LIFETIME_VIP_PRICE_FEN) {
+      return { errcode: -1, errmsg: "AMOUNT_MISMATCH" };
+    }
+
+    const now = new Date();
+    await db.collection("membership_orders").doc(order._id).update({
+      data: { status: "paid", paid_at: now, updated_at: now },
+    });
+
+    const userRes = await db.collection("users").where({ openid: order.user_openid }).limit(1).get();
+    const targetUser = (userRes.data || [])[0];
+    if (targetUser) {
+      await db.collection("users").doc(targetUser._id).update({
+        data: {
+          membership_type: "lifetime",
+          membership_expire_at: null,
+          updated_at: now,
+        },
+      });
+    }
+    return { errcode: 0, errmsg: "SUCCESS" };
+  }
+
   const action = event.action || "";
   const payload = event.payload || {};
 
@@ -216,6 +288,10 @@ async function handleCloudEvent(event = {}, deps = {}) {
         openid,
         nickname: nicknameInput || "热心车主",
         role: "user",
+        points: 0,
+        total_points_earned: 0,
+        membership_type: "none",
+        membership_expire_at: null,
         created_at: now,
         updated_at: now,
       };
@@ -230,12 +306,7 @@ async function handleCloudEvent(event = {}, deps = {}) {
     }
 
     return ok({
-      user: {
-        id: userDoc._id,
-        openid: userDoc.openid,
-        nickname: userDoc.nickname,
-        role: userDoc.role === "admin" ? "admin" : "user",
-      },
+      user: formatUserProfile(userDoc),
     });
   }
 
@@ -713,12 +784,141 @@ async function handleCloudEvent(event = {}, deps = {}) {
         .doc(userDoc._id)
         .update({ data: { nickname, updated_at: new Date() } });
       return ok({
-        user: {
-          id: userDoc._id,
-          openid: userDoc.openid,
-          nickname,
-          role: userDoc.role === "admin" ? "admin" : "user",
+        user: formatUserProfile({ ...userDoc, nickname }),
+      });
+    }
+
+    // 获取最新用户档案（含积分与会员状态）
+    if (subAction === "get_profile") {
+      const userRes = await db.collection("users").where({ openid }).limit(1).get();
+      const userDoc = (userRes.data || [])[0];
+      if (!userDoc) return fail("用户档案不存在", "NOT_FOUND");
+      return ok({ user: formatUserProfile(userDoc) });
+    }
+
+    // 查询积分明细流水
+    if (subAction === "my_point_logs") {
+      const res = await db
+        .collection("point_logs")
+        .where({ user_openid: openid })
+        .orderBy("created_at", "desc")
+        .limit(50)
+        .get();
+      return ok({ items: (res.data || []).map(normalizeDoc) });
+    }
+
+    // 20 积分兑换 1 个月（30 天）免广告会员
+    if (subAction === "redeem_monthly_vip") {
+      const userRes = await db.collection("users").where({ openid }).limit(1).get();
+      const userDoc = (userRes.data || [])[0];
+      if (!userDoc) return fail("用户档案不存在", "NOT_FOUND");
+
+      if (userDoc.membership_type === "lifetime") {
+        return fail("您已是终身会员，无需再兑换月度会员", "ALREADY_LIFETIME_VIP");
+      }
+
+      const currentPoints = Number(userDoc.points || 0);
+      if (currentPoints < MONTHLY_VIP_COST_POINTS) {
+        return fail(
+          `当前积分不足（${currentPoints}/${MONTHLY_VIP_COST_POINTS}），还差 ${MONTHLY_VIP_COST_POINTS - currentPoints} 积分可兑换 1 个月会员`,
+          "INSUFFICIENT_POINTS",
+        );
+      }
+
+      const now = new Date();
+      // 若当前月度会员尚未过期，在原到期时间上顺延 30 天
+      const baseTime =
+        userDoc.membership_type === "monthly" &&
+        userDoc.membership_expire_at &&
+        new Date(userDoc.membership_expire_at).getTime() > now.getTime()
+          ? new Date(userDoc.membership_expire_at).getTime()
+          : now.getTime();
+      const newExpireAt = new Date(baseTime + MONTHLY_VIP_DAYS * 24 * 3600 * 1000);
+      const nextPoints = currentPoints - MONTHLY_VIP_COST_POINTS;
+
+      await db.collection("users").doc(userDoc._id).update({
+        data: {
+          points: nextPoints,
+          membership_type: "monthly",
+          membership_expire_at: newExpireAt,
+          updated_at: now,
         },
+      });
+
+      await db.collection("point_logs").add({
+        data: {
+          user_openid: openid,
+          delta: -MONTHLY_VIP_COST_POINTS,
+          type: "redeem_monthly",
+          ref_id: null,
+          remark: `兑换 ${MONTHLY_VIP_DAYS} 天免广告会员`,
+          created_at: now,
+        },
+      });
+
+      return ok({
+        user: formatUserProfile(
+          {
+            ...userDoc,
+            points: nextPoints,
+            membership_type: "monthly",
+            membership_expire_at: newExpireAt,
+          },
+          now,
+        ),
+      });
+    }
+
+    // 创建 9.9 元终身免广告会员订单并调起微信云支付
+    if (subAction === "create_lifetime_order") {
+      const userRes = await db.collection("users").where({ openid }).limit(1).get();
+      const userDoc = (userRes.data || [])[0];
+      if (!userDoc) return fail("用户档案不存在", "NOT_FOUND");
+      if (userDoc.membership_type === "lifetime") {
+        return fail("您已是终身会员，无需重复开通", "ALREADY_LIFETIME_VIP");
+      }
+
+      const outTradeNo = `VIP${Date.now()}${Math.floor(Math.random() * 9000 + 1000)}`;
+      const now = new Date();
+      const orderDoc = {
+        out_trade_no: outTradeNo,
+        user_openid: openid,
+        plan: "lifetime",
+        amount_fen: LIFETIME_VIP_PRICE_FEN,
+        status: "pending",
+        paid_at: null,
+        created_at: now,
+        updated_at: now,
+      };
+      await db.collection("membership_orders").add({ data: orderDoc });
+
+      const subMchId = env.WX_PAY_SUB_MCH_ID || "";
+      if (!subMchId || !cloud.cloudPay || typeof cloud.cloudPay.unifiedOrder !== "function") {
+        return fail(
+          "尚未配置微信支付商户号（WX_PAY_SUB_MCH_ID），请在云函数环境变量中配置后启用 9.9 元线上支付",
+          "PAY_NOT_CONFIGURED",
+          { out_trade_no: outTradeNo, amount_fen: LIFETIME_VIP_PRICE_FEN },
+        );
+      }
+
+      const payRes = await cloud.cloudPay.unifiedOrder({
+        body: "省钱停-终身免广告会员",
+        outTradeNo,
+        spbillCreateIp: "127.0.0.1",
+        subMchId,
+        totalFee: LIFETIME_VIP_PRICE_FEN,
+        envId: wxContext.ENV || env.CLOUD_ENV_ID || "",
+        functionName: "parking-api",
+      });
+
+      if (!payRes || !payRes.payment) {
+        return fail("发起微信支付下单失败，请稍后重试", "WX_PAY_ERROR");
+      }
+
+      return ok({
+        out_trade_no: outTradeNo,
+        amount_fen: LIFETIME_VIP_PRICE_FEN,
+        payment: payRes.payment,
       });
     }
 
@@ -750,14 +950,76 @@ async function handleCloudEvent(event = {}, deps = {}) {
       const decision = payload.decision === "verified" || payload.decision === "rejected" ? payload.decision : null;
       if (!parkingId || !decision) return fail("缺少合法的审核目标或结论", "INVALID_PARAMS");
 
+      const beforeRes = await db.collection("parking_lots").where({ _id: parkingId }).limit(1).get();
+      const beforeLot = (beforeRes.data || [])[0];
+      if (!beforeLot) return fail("目标停车场不存在", "NOT_FOUND");
+
+      const shouldReward =
+        decision === "verified" &&
+        beforeLot.status === "unverified" &&
+        !beforeLot.reward_granted &&
+        Boolean(beforeLot.creator_openid) &&
+        beforeLot.creator_openid !== "seed_admin";
+
+      const now = new Date();
       const updates = {
         ...pickParkingUpdates(payload.updates),
         status: decision,
-        updated_at: new Date(),
+        ...(shouldReward ? { reward_granted: true } : {}),
+        updated_at: now,
       };
       await db.collection("parking_lots").doc(parkingId).update({ data: updates });
+
+      let rewardPointsGranted = 0;
+      if (shouldReward) {
+        const creatorRes = await db
+          .collection("users")
+          .where({ openid: beforeLot.creator_openid })
+          .limit(1)
+          .get();
+        const creator = (creatorRes.data || [])[0];
+        if (creator) {
+          await db.collection("users").doc(creator._id).update({
+            data: {
+              points: Number(creator.points || 0) + PUBLISH_REWARD_POINTS,
+              total_points_earned: Number(creator.total_points_earned || 0) + PUBLISH_REWARD_POINTS,
+              updated_at: now,
+            },
+          });
+        } else {
+          await db.collection("users").add({
+            data: {
+              openid: beforeLot.creator_openid,
+              nickname: "热心车主",
+              role: "user",
+              points: PUBLISH_REWARD_POINTS,
+              total_points_earned: PUBLISH_REWARD_POINTS,
+              membership_type: "none",
+              membership_expire_at: null,
+              created_at: now,
+              updated_at: now,
+            },
+          });
+        }
+
+        await db.collection("point_logs").add({
+          data: {
+            user_openid: beforeLot.creator_openid,
+            delta: PUBLISH_REWARD_POINTS,
+            type: "publish_verified",
+            ref_id: parkingId,
+            remark: `发布车场「${beforeLot.name}」核实通过奖励`,
+            created_at: now,
+          },
+        });
+        rewardPointsGranted = PUBLISH_REWARD_POINTS;
+      }
+
       const updated = await db.collection("parking_lots").where({ _id: parkingId }).limit(1).get();
-      return ok({ item: normalizeDoc((updated.data || [])[0]) });
+      return ok({
+        item: normalizeDoc((updated.data || [])[0]),
+        reward_points_granted: rewardPointsGranted,
+      });
     }
 
     if (subAction === "list_corrections") {
@@ -831,4 +1093,4 @@ async function handleCloudEvent(event = {}, deps = {}) {
   return fail(`未知的云函数 action: ${action}`, "UNKNOWN_ACTION");
 }
 
-module.exports = { handleCloudEvent };
+module.exports = { handleCloudEvent, isActiveMember, formatUserProfile };
