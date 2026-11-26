@@ -36,15 +36,11 @@
   },
   "requiredPrivateInfos": [
     "getLocation",
-    "getFuzzyLocation",
     "chooseLocation"
   ],
   "permission": {
     "scope.userLocation": {
       "desc": "用于展示您周边的低价停车场、计算直线距离及地图导航"
-    },
-    "scope.userFuzzyLocation": {
-      "desc": "用于识别您当前所在城市并推荐周边低价停车场"
     }
   },
   "style": "v2",

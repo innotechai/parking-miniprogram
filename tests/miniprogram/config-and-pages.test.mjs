@@ -34,11 +34,14 @@ test("app.json 页面路径与 TabBar 路径四件套完整且可解析", () => 
   }
 });
 
-test("app.json 正确声明微信隐私定位权限与降级接口", () => {
+test("app.json 正确声明微信隐私定位权限且不触发互斥冲突", () => {
   const appJson = JSON.parse(readFileSync(resolve(MP_DIR, "app.json"), "utf-8"));
-  assert.ok(appJson.requiredPrivateInfos.includes("getLocation"));
-  assert.ok(appJson.requiredPrivateInfos.includes("getFuzzyLocation"));
-  assert.ok(appJson.requiredPrivateInfos.includes("chooseLocation"));
+  const priv = appJson.requiredPrivateInfos || [];
+  assert.ok(priv.includes("chooseLocation"));
+  // 微信规范要求 getLocation 与 getFuzzyLocation 互斥，只能声明其一
+  const hasExact = priv.includes("getLocation");
+  const hasFuzzy = priv.includes("getFuzzyLocation");
+  assert.equal(hasExact !== hasFuzzy, true, "getLocation 与 getFuzzyLocation 互斥，必须且只能声明其一");
 });
 
 test("miniprogram 目录所有 JSON 文件语法合法", () => {
