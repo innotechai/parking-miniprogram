@@ -31,6 +31,10 @@ test("app.json 页面路径与 TabBar 路径四件套完整且可解析", () => 
 
   for (const tab of appJson.tabBar.list) {
     assert.ok(appJson.pages.includes(tab.pagePath), `Tab 页面不在 pages 中: ${tab.pagePath}`);
+    assert.ok(tab.iconPath, `Tab 缺少 iconPath: ${tab.text}`);
+    assert.ok(tab.selectedIconPath, `Tab 缺少 selectedIconPath: ${tab.text}`);
+    assert.equal(existsSync(resolve(MP_DIR, tab.iconPath)), true, `缺少图标文件: ${tab.iconPath}`);
+    assert.equal(existsSync(resolve(MP_DIR, tab.selectedIconPath)), true, `缺少选中图标文件: ${tab.selectedIconPath}`);
   }
 });
 
