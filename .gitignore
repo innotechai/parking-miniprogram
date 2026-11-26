@@ -1,0 +1,11 @@
+# 依赖与构建产物
+node_modules/
+.env
+.env.local
+.DS_Store
+
+# Supabase 本地临时文件
+supabase/.temp/
+
+# 微信开发者工具本地私有配置
+miniprogram/project.private.config.json

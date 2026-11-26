@@ -1,0 +1,50 @@
+# Supabase 项目配置文件
+project_id = "parking-miniprogram"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+# 所有 Edge Functions 关闭网关层 Supabase Auth 默认 JWT 校验，
+# 由各个函数内部根据接口公开/私有属性调用自定义 verifyJwt() 校验微信小程序签发的 JWT。
+[functions.auth-wechat]
+verify_jwt = false
+
+[functions.create-upload-url]
+verify_jwt = false
+
+[functions.lbs-proxy]
+verify_jwt = false
+
+[functions.parse-query-nlp]
+verify_jwt = false
+
+[functions.search-parking]
+verify_jwt = false
+
+[functions.submit-parking]
+verify_jwt = false
+
+[functions.submit-correction]
+verify_jwt = false
+
+[functions.user-data]
+verify_jwt = false
+
+[functions.admin-review]
+verify_jwt = false

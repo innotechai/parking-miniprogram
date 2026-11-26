@@ -1,0 +1,10 @@
+{
+  "name": "parking-miniprogram",
+  "version": "1.0.0",
+  "description": "「省钱停 / 充电免停」微信小程序与 Supabase 后端工程",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/backend/*.test.ts tests/miniprogram/*.test.mjs"
+  }
+}
