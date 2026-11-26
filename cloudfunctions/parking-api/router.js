@@ -75,7 +75,8 @@ function formatUserProfile(userDoc, now = new Date()) {
   return {
     id: userDoc._id || userDoc.id,
     openid: userDoc.openid,
-    nickname: userDoc.nickname || "热心车主",
+    nickname: userDoc.nickname || "微信车主",
+    avatar_url: userDoc.avatar_url || "",
     role: userDoc.role === "admin" ? "admin" : "user",
     points: Number(userDoc.points || 0),
     total_points_earned: Number(userDoc.total_points_earned || 0),
@@ -272,12 +273,16 @@ async function handleCloudEvent(event = {}, deps = {}) {
     return ok({ inserted, skipped, total: SEED_PARKING_LOTS.length });
   }
 
-  // 2. 微信静默登录（直接由微信云开发可信上下文提供 OPENID）
+  // 2. 微信登录（直接由微信云开发可信上下文提供 OPENID，支持同步微信头像与昵称）
   if (action === "auth-wechat") {
     if (!openid) return fail("未获取到微信用户身份", "UNAUTHORIZED");
     const nicknameInput =
       typeof payload.nickname === "string" && payload.nickname.trim()
         ? payload.nickname.trim().slice(0, 24)
+        : null;
+    const avatarInput =
+      typeof payload.avatar_url === "string" && payload.avatar_url.trim()
+        ? payload.avatar_url.trim().slice(0, 500)
         : null;
 
     const existingRes = await db.collection("users").where({ openid }).limit(1).get();
@@ -286,7 +291,8 @@ async function handleCloudEvent(event = {}, deps = {}) {
       const now = new Date();
       const newDoc = {
         openid,
-        nickname: nicknameInput || "热心车主",
+        nickname: nicknameInput || "微信车主",
+        avatar_url: avatarInput || "",
         role: "user",
         points: 0,
         total_points_earned: 0,
@@ -297,12 +303,17 @@ async function handleCloudEvent(event = {}, deps = {}) {
       };
       const addRes = await db.collection("users").add({ data: newDoc });
       userDoc = { _id: addRes._id, ...newDoc };
-    } else if (nicknameInput && nicknameInput !== userDoc.nickname) {
-      await db
-        .collection("users")
-        .doc(userDoc._id)
-        .update({ data: { nickname: nicknameInput, updated_at: new Date() } });
-      userDoc = { ...userDoc, nickname: nicknameInput };
+    } else {
+      const patch = {};
+      if (nicknameInput && nicknameInput !== userDoc.nickname) patch.nickname = nicknameInput;
+      if (avatarInput && avatarInput !== userDoc.avatar_url) patch.avatar_url = avatarInput;
+      if (Object.keys(patch).length > 0) {
+        await db
+          .collection("users")
+          .doc(userDoc._id)
+          .update({ data: { ...patch, updated_at: new Date() } });
+        userDoc = { ...userDoc, ...patch };
+      }
     }
 
     return ok({
@@ -786,6 +797,29 @@ async function handleCloudEvent(event = {}, deps = {}) {
       return ok({
         user: formatUserProfile({ ...userDoc, nickname }),
       });
+    }
+
+    if (subAction === "update_profile") {
+      const userRes = await db.collection("users").where({ openid }).limit(1).get();
+      const userDoc = (userRes.data || [])[0];
+      if (!userDoc) return fail("用户档案不存在", "NOT_FOUND");
+
+      const patch = {};
+      if (typeof payload.nickname === "string" && payload.nickname.trim()) {
+        const nick = payload.nickname.trim();
+        if (nick.length > 24) return fail("昵称长度不能超过 24 个字符", "INVALID_NICKNAME");
+        patch.nickname = nick;
+      }
+      if (typeof payload.avatar_url === "string" && payload.avatar_url.trim()) {
+        patch.avatar_url = payload.avatar_url.trim().slice(0, 500);
+      }
+      if (Object.keys(patch).length > 0) {
+        await db
+          .collection("users")
+          .doc(userDoc._id)
+          .update({ data: { ...patch, updated_at: new Date() } });
+      }
+      return ok({ user: formatUserProfile({ ...userDoc, ...patch }) });
     }
 
     // 获取最新用户档案（含积分与会员状态）

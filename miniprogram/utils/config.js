@@ -1,16 +1,13 @@
-// 小程序全局配置（微信云开发版）
-// 1. 在微信开发者工具中开通「云开发」，复制你的云环境 ID 填入下方 CLOUD_ENV_ID
-// 2. 右键 cloudfunctions/parking-api 选择「上传并部署：云端安装依赖」
-// 3. 在未填写真实云环境 ID 时，自动开启本地 Mock 演示模式以便预览全流程
-const CLOUD_ENV_ID = "YOUR_CLOUD_ENV_ID";
+// 小程序正式环境全局配置（微信云开发版）
+// CLOUD_ENV_ID 留空 "" 时自动使用微信开发者工具/小程序绑定的默认云开发环境；
+// 若有多个云环境，请填入指定环境 ID（例如 "cloud1-xxxxxxxx"）
+const CLOUD_ENV_ID = "";
 const CLOUD_FUNCTION_NAME = "parking-api";
-
-const isPlaceholder = !CLOUD_ENV_ID || CLOUD_ENV_ID.includes("YOUR_CLOUD_ENV_ID");
 
 module.exports = {
   CLOUD_ENV_ID,
   CLOUD_FUNCTION_NAME,
-  USE_MOCK_DATA: isPlaceholder,
+  USE_MOCK_DATA: false,
   // 微信流量主广告位 ID（开通流量主后填入；会员自动隐藏所有广告）
   AD_UNIT_ID_HOME: "",
   AD_UNIT_ID_DETAIL: "",

@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve, join } from "node:path";
 
+const require = createRequire(import.meta.url);
 const ROOT = resolve(import.meta.dirname, "../..");
 const MP_DIR = resolve(ROOT, "miniprogram");
 
@@ -64,4 +66,9 @@ test("miniprogram 目录所有 JSON 文件语法合法", () => {
   for (const file of jsonFiles) {
     assert.doesNotThrow(() => JSON.parse(readFileSync(file, "utf-8")), `JSON 解析失败: ${file}`);
   }
+});
+
+test("小程序默认处于正式环境模式（USE_MOCK_DATA 为 false）", () => {
+  const cfg = require("../../miniprogram/utils/config.js");
+  assert.equal(cfg.USE_MOCK_DATA, false);
 });

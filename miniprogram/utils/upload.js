@@ -1,5 +1,4 @@
-// 图片压缩与微信云存储临时目录上传封装（审核未通过时由云函数立即物理删除）
-const config = require("./config");
+// 正式环境图片压缩与微信云存储上传封装
 
 function compressSingleImage(filePath) {
   return new Promise((resolve) => {
@@ -13,12 +12,12 @@ function compressSingleImage(filePath) {
   });
 }
 
-function uploadToWxCloud(filePath) {
+function uploadToWxCloud(filePath, folder = "tmp/uploads") {
   return new Promise((resolve, reject) => {
     const extMatch = filePath.match(/\.([a-zA-Z0-9]+)$/);
     const ext = extMatch ? extMatch[1].toLowerCase() : "jpg";
     const random = Math.random().toString(36).slice(2, 10);
-    const cloudPath = `tmp/uploads/${Date.now()}_${random}.${ext}`;
+    const cloudPath = `${folder}/${Date.now()}_${random}.${ext}`;
 
     wx.cloud.uploadFile({
       cloudPath,
@@ -37,19 +36,21 @@ async function compressAndUploadImages(tempFilePaths) {
     return [];
   }
 
-  if (config.USE_MOCK_DATA) {
-    return Promise.all(tempFilePaths.map((p) => compressSingleImage(p)));
-  }
-
   const fileIds = [];
   for (const filePath of tempFilePaths) {
     const compressedPath = await compressSingleImage(filePath);
-    const fileID = await uploadToWxCloud(compressedPath);
+    const fileID = await uploadToWxCloud(compressedPath, "tmp/uploads");
     fileIds.push(fileID);
   }
   return fileIds;
 }
 
+async function uploadAvatar(tempFilePath) {
+  const compressedPath = await compressSingleImage(tempFilePath);
+  return uploadToWxCloud(compressedPath, "avatars");
+}
+
 module.exports = {
   compressAndUploadImages,
+  uploadAvatar,
 };

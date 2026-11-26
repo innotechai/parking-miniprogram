@@ -51,10 +51,6 @@
     bind:change="onFilterChange"
   />
 
-  <view wx:if="{{useMockData}}" class="demo-banner">
-    当前为本地演示模式（含北京/深圳12条真实样例数据，支持全流程交互）
-  </view>
-
   <!-- 列表视图 -->
   <view wx:if="{{viewMode === 'list'}}" class="list-container">
     <view wx:if="{{loading}}" class="state-box">正在搜索附近省钱停车场...</view>

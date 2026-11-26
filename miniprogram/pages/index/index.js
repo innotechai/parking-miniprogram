@@ -34,7 +34,6 @@ Page({
     parkingList: [],
     totalCount: 0,
     availableCities: [],
-    useMockData: config.USE_MOCK_DATA,
     isVip: false,
     adUnitId: config.AD_UNIT_ID_HOME,
 

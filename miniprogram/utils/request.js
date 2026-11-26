@@ -1,6 +1,5 @@
-// 统一请求封装（微信云开发版）：直连 wx.cloud.callFunction，免 JWT 刷新，未配云环境时自动走本地 Mock
+// 正式环境统一请求封装（直连微信云开发 wx.cloud.callFunction）
 const config = require("./config");
-const { handleMockCall } = require("./mock-data");
 
 const USER_STORAGE_KEY = "parking_user_profile";
 
@@ -25,7 +24,7 @@ function clearAuthSession() {
 function callWxCloudFunction(action, payload) {
   return new Promise((resolve, reject) => {
     if (!wx.cloud || typeof wx.cloud.callFunction !== "function") {
-      reject(new Error("当前基础库不支持微信云开发，请升级微信版本"));
+      reject(new Error("当前基础库不支持微信云开发，请升级微信客户端"));
       return;
     }
 
@@ -47,20 +46,21 @@ function callWxCloudFunction(action, payload) {
         resolve(result.data !== undefined ? result.data : result);
       },
       fail: (err) => {
-        reject(new Error(err.errMsg || "云函数调用失败，请检查网络或云环境配置"));
+        reject(new Error(err.errMsg || "云函数调用失败，请确认已部署 parking-api 云函数"));
       },
     });
   });
 }
 
-async function ensureLogin(nickname) {
-  if (config.USE_MOCK_DATA) {
-    const res = await handleMockCall("auth-wechat", { nickname });
-    saveAuthSession("", res.user);
-    return res.user;
-  }
-
-  const res = await callWxCloudFunction("auth-wechat", { nickname });
+async function ensureLogin(profile = {}) {
+  const payload =
+    typeof profile === "string"
+      ? { nickname: profile }
+      : {
+          nickname: profile && profile.nickname ? profile.nickname : undefined,
+          avatar_url: profile && profile.avatar_url ? profile.avatar_url : undefined,
+        };
+  const res = await callWxCloudFunction("auth-wechat", payload);
   if (res.user) {
     saveAuthSession("", res.user);
   }
@@ -68,9 +68,6 @@ async function ensureLogin(nickname) {
 }
 
 async function callFunction(functionName, payload = {}) {
-  if (config.USE_MOCK_DATA) {
-    return handleMockCall(functionName, payload);
-  }
   return callWxCloudFunction(functionName, payload);
 }
 

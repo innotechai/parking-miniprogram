@@ -450,4 +450,20 @@ test("积分激励与免广告会员闭环：核实奖2分(防重) -> 20分兑�
     { cloud: mock.cloud, env: envWithPay },
   );
   assert.equal(logsRes.data.items.length, 3); // 1次+2发奖 + 2次-20兑换
+
+  // 5. 微信头像与昵称更新
+  const profRes = await handleCloudEvent(
+    {
+      action: "user-data",
+      payload: {
+        action: "update_profile",
+        nickname: "新能源老司机",
+        avatar_url: "cloud://env/avatars/1.jpg",
+      },
+    },
+    { cloud: mock.cloud, env: envWithPay },
+  );
+  assert.equal(profRes.ok, true);
+  assert.equal(profRes.data.user.nickname, "新能源老司机");
+  assert.equal(profRes.data.user.avatar_url, "cloud://env/avatars/1.jpg");
 });
