@@ -1,4 +1,4 @@
-# 「省钱停 / 充电免停」微信小程序完整实施计划（Supabase + 独立多模态 AI 审核版）
+# 「停优惠」微信小程序完整实施计划（Supabase + 独立多模态 AI 审核版）
 
 > **对应设计文档**：[2026-11-24-parking-miniprogram-design.md](../specs/2026-11-24-parking-miniprogram-design.md)
 

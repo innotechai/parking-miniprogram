@@ -902,7 +902,7 @@ async function handleCloudEvent(event = {}, deps = {}) {
       }
 
       const payRes = await cloud.cloudPay.unifiedOrder({
-        body: "省钱停-终身免广告会员",
+        body: "停优惠-终身免广告会员",
         outTradeNo,
         spbillCreateIp: "127.0.0.1",
         subMchId,

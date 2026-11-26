@@ -1,5 +1,5 @@
 {
-  "description": "「省钱停 / 充电免停」微信小程序（微信云开发版）项目配置",
+  "description": "「停优惠」微信小程序（微信云开发版）项目配置",
   "miniprogramRoot": "miniprogram/",
   "cloudfunctionRoot": "cloudfunctions/",
   "packOptions": {
