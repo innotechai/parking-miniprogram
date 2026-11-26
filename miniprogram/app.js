@@ -14,6 +14,14 @@ App({
   },
 
   onLaunch() {
+    // 微信云开发初始化（已配置真实云环境 ID 时自动启用）
+    if (!config.USE_MOCK_DATA && wx.cloud) {
+      wx.cloud.init({
+        env: config.CLOUD_ENV_ID,
+        traceUser: true,
+      });
+    }
+
     const cachedUser = getStoredUser();
     if (cachedUser) {
       this.globalData.user = cachedUser;

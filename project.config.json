@@ -1,0 +1,37 @@
+{
+  "description": "「省钱停 / 充电免停」微信小程序（微信云开发版）项目配置",
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "packOptions": {
+    "ignore": [
+      { "value": "supabase", "type": "folder" },
+      { "value": "tests", "type": "folder" },
+      { "value": "docs", "type": "folder" },
+      { "value": "package.json", "type": "file" }
+    ],
+    "include": []
+  },
+  "setting": {
+    "bundle": false,
+    "urlCheck": true,
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "useMultiFrameRuntime": true,
+    "useApiHook": true,
+    "useApiHostProcess": true,
+    "useIsolateContext": true,
+    "userConfirmedUseIsolateContext": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.3.5",
+  "appid": "wx0000000000000000",
+  "projectname": "parking-miniprogram",
+  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}

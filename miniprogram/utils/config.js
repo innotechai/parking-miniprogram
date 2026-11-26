@@ -1,17 +1,15 @@
-// 小程序全局配置：已连接新建的 Supabase 项目（parking-miniprogram）
-const SUPABASE_URL = "https://afnzsfaoxgacdrdmdgcq.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_X8B64htGC8YAfhY4LqzZtg_kwepkf1D";
+// 小程序全局配置（微信云开发版）
+// 1. 在微信开发者工具中开通「云开发」，复制你的云环境 ID 填入下方 CLOUD_ENV_ID
+// 2. 右键 cloudfunctions/parking-api 选择「上传并部署：云端安装依赖」
+// 3. 在未填写真实云环境 ID 时，自动开启本地 Mock 演示模式以便预览全流程
+const CLOUD_ENV_ID = "YOUR_CLOUD_ENV_ID";
+const CLOUD_FUNCTION_NAME = "parking-api";
 
-const isPlaceholder =
-  !SUPABASE_URL ||
-  SUPABASE_URL.includes("YOUR_PROJECT_REF") ||
-  !SUPABASE_ANON_KEY ||
-  SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+const isPlaceholder = !CLOUD_ENV_ID || CLOUD_ENV_ID.includes("YOUR_CLOUD_ENV_ID");
 
 module.exports = {
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY,
-  // 当尚未配置真实 Supabase URL 与 Key 时，自动启用本地交互式 Mock 模式
+  CLOUD_ENV_ID,
+  CLOUD_FUNCTION_NAME,
   USE_MOCK_DATA: isPlaceholder,
   DEFAULT_CITY: "北京市",
   DEFAULT_COORDS: { lng: 116.4586, lat: 39.9096 },

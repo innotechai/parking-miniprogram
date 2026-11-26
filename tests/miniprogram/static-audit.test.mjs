@@ -18,16 +18,18 @@ function collectFiles(dir) {
   return results;
 }
 
-test("静态红线扫描：supabase 与 miniprogram 源码绝不含腾讯/微信自身安全审核接口", () => {
+test("静态红线扫描：cloudfunctions、supabase 与 miniprogram 源码绝不含腾讯/微信自身安全审核接口", () => {
   const files = [
+    ...collectFiles(resolve(ROOT, "cloudfunctions")),
     ...collectFiles(resolve(ROOT, "supabase")),
     ...collectFiles(resolve(ROOT, "miniprogram")),
   ];
 
-  assert.ok(files.length > 40);
+  assert.ok(files.length > 50);
   const forbiddenPatterns = [
     /msgSecCheck/i,
     /mediaCheckAsync/i,
+    /openapi\.security/i,
     /tencentcloudapi/i,
     /wechat-media-callback/i,
     /wxa\/msg_sec_check/i,

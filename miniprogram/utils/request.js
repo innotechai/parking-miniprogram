@@ -1,70 +1,53 @@
-// 统一网络请求封装：自动附加 JWT、遇 401 静默重登重试、未配置线上地址时无感走 Mock 模式
+// 统一请求封装（微信云开发版）：直连 wx.cloud.callFunction，免 JWT 刷新，未配云环境时自动走本地 Mock
 const config = require("./config");
 const { handleMockCall } = require("./mock-data");
 
-const TOKEN_STORAGE_KEY = "parking_jwt_token";
 const USER_STORAGE_KEY = "parking_user_profile";
 
 function getStoredToken() {
-  return wx.getStorageSync(TOKEN_STORAGE_KEY) || "";
+  return "";
 }
 
 function getStoredUser() {
   return wx.getStorageSync(USER_STORAGE_KEY) || null;
 }
 
-function saveAuthSession(token, user) {
-  wx.setStorageSync(TOKEN_STORAGE_KEY, token);
-  wx.setStorageSync(USER_STORAGE_KEY, user);
+function saveAuthSession(_token, user) {
+  if (user) {
+    wx.setStorageSync(USER_STORAGE_KEY, user);
+  }
 }
 
 function clearAuthSession() {
-  wx.removeStorageSync(TOKEN_STORAGE_KEY);
   wx.removeStorageSync(USER_STORAGE_KEY);
 }
 
-function wxLogin() {
+function callWxCloudFunction(action, payload) {
   return new Promise((resolve, reject) => {
-    wx.login({
-      success: (res) => {
-        if (res.code) resolve(res.code);
-        else reject(new Error("获取微信登录凭证失败"));
-      },
-      fail: reject,
-    });
-  });
-}
-
-function requestEdgeRaw(functionName, data, token) {
-  return new Promise((resolve, reject) => {
-    const url = `${config.SUPABASE_URL.replace(/\/+$/, "")}/functions/v1/${functionName}`;
-    const headers = {
-      "Content-Type": "application/json",
-      apikey: config.SUPABASE_ANON_KEY,
-    };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
+    if (!wx.cloud || typeof wx.cloud.callFunction !== "function") {
+      reject(new Error("当前基础库不支持微信云开发，请升级微信版本"));
+      return;
     }
 
-    wx.request({
-      url,
-      method: "POST",
-      data,
-      header: headers,
-      timeout: 15000,
+    wx.cloud.callFunction({
+      name: config.CLOUD_FUNCTION_NAME,
+      data: { action, payload },
       success: (res) => {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          resolve(res.data);
+        const result = res.result;
+        if (!result || typeof result !== "object") {
+          reject(new Error("云函数返回格式异常"));
           return;
         }
-        const errMsg = (res.data && res.data.error) || `请求失败 (${res.statusCode})`;
-        const err = new Error(errMsg);
-        err.statusCode = res.statusCode;
-        err.code = res.data && res.data.code;
-        reject(err);
+        if (result.ok === false) {
+          const err = new Error(result.error || "请求失败");
+          err.code = result.code;
+          reject(err);
+          return;
+        }
+        resolve(result.data !== undefined ? result.data : result);
       },
       fail: (err) => {
-        reject(new Error(err.errMsg || "网络连接异常，请检查网络"));
+        reject(new Error(err.errMsg || "云函数调用失败，请检查网络或云环境配置"));
       },
     });
   });
@@ -73,39 +56,22 @@ function requestEdgeRaw(functionName, data, token) {
 async function ensureLogin(nickname) {
   if (config.USE_MOCK_DATA) {
     const res = await handleMockCall("auth-wechat", { nickname });
-    saveAuthSession(res.token, res.user);
+    saveAuthSession("", res.user);
     return res.user;
   }
 
-  const code = await wxLogin();
-  const res = await requestEdgeRaw("auth-wechat", { code, nickname }, "");
-  saveAuthSession(res.token, res.user);
+  const res = await callWxCloudFunction("auth-wechat", { nickname });
+  if (res.user) {
+    saveAuthSession("", res.user);
+  }
   return res.user;
 }
 
-async function callFunction(functionName, payload = {}, options = {}) {
+async function callFunction(functionName, payload = {}) {
   if (config.USE_MOCK_DATA) {
     return handleMockCall(functionName, payload);
   }
-
-  let token = getStoredToken();
-  if (options.requireAuth && !token) {
-    await ensureLogin();
-    token = getStoredToken();
-  }
-
-  try {
-    return await requestEdgeRaw(functionName, payload, token);
-  } catch (err) {
-    // 若遇 401 失效，自动静默重新登录并重试一次
-    if (err.statusCode === 401 && !options._retried) {
-      clearAuthSession();
-      await ensureLogin();
-      const newToken = getStoredToken();
-      return requestEdgeRaw(functionName, payload, newToken);
-    }
-    throw err;
-  }
+  return callWxCloudFunction(functionName, payload);
 }
 
 module.exports = {

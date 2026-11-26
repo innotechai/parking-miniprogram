@@ -1,0 +1,10 @@
+{
+  "name": "parking-api",
+  "version": "1.0.0",
+  "description": "「省钱停 / 充电免停」微信云开发统一业务云函数",
+  "main": "index.js",
+  "type": "commonjs",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
