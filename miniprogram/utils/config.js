@@ -1,7 +1,7 @@
 // 小程序正式环境全局配置（腾讯云 CloudBase PostgreSQL 环境：glad-toad）
 // 在 CloudBase 控制台「HTTP 网关」绑定 parking-http 云函数后，将下方 API_BASE_URL 核对为控制台显示的实际触发地址
-const CLOUDBASE_ENV_ID = "glad-toad-d4qi6wgsq3c47543b";
-const API_BASE_URL = "https://glad-toad-d4qi6wgsq3c47543b.service.tcloudbase.com/parking-api";
+const CLOUDBASE_ENV_ID = "glad-toad-d4gj6wgsq3c47543b";
+const API_BASE_URL = "https://glad-toad-d4gj6wgsq3c47543b-1340308396.ap-shanghai.app.tcloudbase.com/parking-api";
 
 module.exports = {
   CLOUDBASE_ENV_ID,
