@@ -18,8 +18,9 @@ function collectFiles(dir) {
   return results;
 }
 
-test("静态红线扫描：cloudfunctions、supabase 与 miniprogram 源码绝不含腾讯/微信自身安全审核接口", () => {
+test("静态红线扫描：cloudbase、cloudfunctions、supabase 与 miniprogram 源码绝不含腾讯/微信自身安全审核接口", () => {
   const files = [
+    ...collectFiles(resolve(ROOT, "cloudbase")),
     ...collectFiles(resolve(ROOT, "cloudfunctions")),
     ...collectFiles(resolve(ROOT, "supabase")),
     ...collectFiles(resolve(ROOT, "miniprogram")),

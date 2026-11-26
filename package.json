@@ -5,6 +5,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/backend/*.test.ts tests/cloudfunctions/*.test.mjs tests/miniprogram/*.test.mjs"
+    "test": "node --test tests/backend/*.test.ts tests/cloudfunctions/*.test.mjs tests/cloudbase/*.test.mjs tests/miniprogram/*.test.mjs"
   }
 }

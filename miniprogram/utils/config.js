@@ -1,12 +1,11 @@
-// 小程序正式环境全局配置（微信云开发版）
-// CLOUD_ENV_ID 留空 "" 时自动使用微信开发者工具/小程序绑定的默认云开发环境；
-// 若有多个云环境，请填入指定环境 ID（例如 "cloud1-xxxxxxxx"）
-const CLOUD_ENV_ID = "";
-const CLOUD_FUNCTION_NAME = "parking-api";
+// 小程序正式环境全局配置（腾讯云 CloudBase PostgreSQL 环境：glad-toad）
+// 在 CloudBase 控制台「HTTP 网关」绑定 parking-http 云函数后，将下方 API_BASE_URL 核对为控制台显示的实际触发地址
+const CLOUDBASE_ENV_ID = "glad-toad-d4qi6wgsq3c47543b";
+const API_BASE_URL = "https://glad-toad-d4qi6wgsq3c47543b.service.tcloudbase.com/parking-api";
 
 module.exports = {
-  CLOUD_ENV_ID,
-  CLOUD_FUNCTION_NAME,
+  CLOUDBASE_ENV_ID,
+  API_BASE_URL,
   USE_MOCK_DATA: false,
   // 微信流量主广告位 ID（开通流量主后填入；会员自动隐藏所有广告）
   AD_UNIT_ID_HOME: "",
