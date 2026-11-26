@@ -1,0 +1,108 @@
+/* 全局设计 Token 与通用实用样式 */
+page {
+  background-color: #F4F7F6;
+  color: #1E293B;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+view, text, input, textarea, button, scroll-view {
+  box-sizing: border-box;
+}
+
+.card {
+  background-color: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(15, 23, 42, 0.04);
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.row-between {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.tag-policy {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.tag-charger {
+  background-color: #E0F2FE;
+  color: #0369A1;
+}
+
+.tag-verified {
+  background-color: #DCFCE7;
+  color: #15803D;
+}
+
+.tag-unverified {
+  background-color: #FFEDD5;
+  color: #C2410C;
+}
+
+.tag-rejected {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0D9488 0%, #10B981 100%);
+  color: #FFFFFF;
+  border-radius: 999rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 20rpx 36rpx;
+  text-align: center;
+  border: none;
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-outline {
+  background-color: #FFFFFF;
+  color: #0D9488;
+  border: 2rpx solid #0D9488;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  padding: 18rpx 32rpx;
+  text-align: center;
+}
+
+.btn-outline::after {
+  border: none;
+}
+
+.muted {
+  color: #64748B;
+  font-size: 24rpx;
+}
+
+.safe-bottom {
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+}

@@ -1,0 +1,147 @@
+.profile-page {
+  min-height: 100vh;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  padding: 36rpx 28rpx 28rpx;
+  color: #FFFFFF;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.avatar {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.22);
+  border: 2rpx solid rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42rpx;
+  font-weight: 700;
+}
+
+.nickname {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.role-badge {
+  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.edit-name {
+  display: inline-block;
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  opacity: 0.9;
+}
+
+.mock-switch-row {
+  margin-top: 24rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.2);
+}
+
+.mock-tip {
+  font-size: 22rpx;
+  opacity: 0.9;
+}
+
+.mock-btn {
+  background-color: #FFFFFF;
+  color: #0D9488;
+  font-size: 22rpx;
+  font-weight: 600;
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+}
+
+.content-wrap {
+  padding: 20rpx 24rpx 60rpx;
+}
+
+.admin-entry {
+  background: linear-gradient(90deg, #ECFDF5 0%, #EFF6FF 100%);
+  border: 1rpx solid #A7F3D0;
+}
+
+.admin-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #065F46;
+  margin-bottom: 4rpx;
+}
+
+.admin-arrow {
+  color: #0D9488;
+  font-weight: 700;
+  font-size: 28rpx;
+}
+
+.tabs-bar {
+  display: flex;
+  flex-direction: row;
+  background-color: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 8rpx;
+  margin-bottom: 20rpx;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: 26rpx;
+  color: #64748B;
+  border-radius: 12rpx;
+}
+
+.tab-active {
+  background-color: #0D9488;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.state-tip, .empty-box {
+  text-align: center;
+  padding: 48rpx 0;
+  color: #64748B;
+}
+
+.item-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #0F172A;
+  flex: 1;
+  margin-right: 12rpx;
+}
+
+.fee-preview {
+  font-size: 25rpx;
+  color: #334155;
+}
+
+.corr-types {
+  font-size: 23rpx;
+  color: #B45309;
+  font-weight: 500;
+}
+
+.reviewer-note {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: #0D9488;
+}

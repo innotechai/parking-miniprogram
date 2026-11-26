@@ -1,0 +1,129 @@
+<view class="index-page">
+  <!-- 顶部城市选择与自然语言搜索栏 -->
+  <view class="top-header">
+    <picker mode="selector" range="{{cities}}" value="{{cityIndex}}" bindchange="onCityChange">
+      <view class="city-picker">
+        <text class="city-pin">📍</text>
+        <text class="city-name">{{currentCity}}</text>
+        <text class="city-arrow">▾</text>
+      </view>
+    </picker>
+
+    <view class="search-box">
+      <input
+        class="search-input"
+        value="{{queryText}}"
+        placeholder="输入需求：如 万象城附近快充免停2小时"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        bindinput="onQueryInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <text wx:if="{{queryText}}" class="search-clear" bindtap="onClearQueryInput">✕</text>
+      <view class="search-btn" bindtap="onSearchConfirm">筛选</view>
+    </view>
+  </view>
+
+  <!-- 自然语言解析后的条件胶囊条 -->
+  <view wx:if="{{parsedChips.length > 0}}" class="parsed-bar">
+    <text class="parsed-label">已识别：</text>
+    <view class="parsed-chips">
+      <view
+        wx:for="{{parsedChips}}"
+        wx:key="label"
+        data-key="{{item.key}}"
+        data-value="{{item.value}}"
+        class="parsed-chip"
+        bindtap="onRemoveChip"
+      >
+        <text>{{item.label}}</text>
+        <text class="parsed-chip-close">×</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快捷政策/充电桩筛选与排序栏 -->
+  <filter-bar
+    selectedPolicies="{{selectedPolicies}}"
+    selectedChargers="{{selectedChargers}}"
+    hasChargerOnly="{{hasChargerOnly}}"
+    sortBy="{{sortBy}}"
+    bind:change="onFilterChange"
+  />
+
+  <view wx:if="{{useMockData}}" class="demo-banner">
+    当前为本地演示模式（含北京/深圳12条真实样例数据，支持全流程交互）
+  </view>
+
+  <!-- 列表视图 -->
+  <view wx:if="{{viewMode === 'list'}}" class="list-container">
+    <view wx:if="{{loading}}" class="state-box">正在搜索附近省钱停车场...</view>
+
+    <block wx:elif="{{parkingList.length > 0}}">
+      <view class="result-meta">共找到 {{totalCount}} 个停车场</view>
+      <parking-card
+        wx:for="{{parkingList}}"
+        wx:key="id"
+        item="{{item}}"
+        bind:select="onSelectLot"
+        bind:navigate="onNavigateLot"
+      />
+      <view wx:if="{{loadingMore}}" class="load-more">加载更多中...</view>
+      <view wx:elif="{{!hasMore}}" class="load-more">已经到底啦 · 欢迎补充更多省钱车场</view>
+    </block>
+
+    <view wx:else class="empty-card">
+      <text class="empty-title">{{currentCity}} 暂无符合条件的停车场</text>
+      <text class="empty-desc">第一版为车主共建共享数据库，你可以切换城市看看或分享你常停的便宜车场！</text>
+      <view wx:if="{{availableCities.length > 0}}" class="switch-cities">
+        <text class="switch-label">已有数据城市：</text>
+        <view class="switch-list">
+          <view
+            wx:for="{{availableCities}}"
+            wx:key="*this"
+            data-city="{{item}}"
+            class="city-chip"
+            bindtap="onQuickSwitchCity"
+          >切换至 {{item}}</view>
+        </view>
+      </view>
+      <button class="btn-primary empty-btn" bindtap="onGoPublish">成为本区第一位分享者</button>
+    </view>
+  </view>
+
+  <!-- 地图视图 -->
+  <view wx:else class="map-container">
+    <map
+      id="parkingMap"
+      class="parking-map"
+      longitude="{{mapCenterLng}}"
+      latitude="{{mapCenterLat}}"
+      scale="13"
+      markers="{{markers}}"
+      show-location
+      bindmarkertap="onMarkerTap"
+      bindcallouttap="onMarkerTap"
+    >
+      <cover-view class="recenter-btn" bindtap="onRecenterMap">定位</cover-view>
+    </map>
+
+    <view wx:if="{{selectedMapLot}}" class="map-bottom-sheet">
+      <parking-card
+        item="{{selectedMapLot}}"
+        compact="{{true}}"
+        bind:select="onSelectLot"
+        bind:navigate="onNavigateLot"
+      />
+      <view class="sheet-actions row-between">
+        <view class="sheet-tip muted">点击卡片查看收费细则、充电桩与纠错</view>
+        <text class="sheet-nav-link" data-item="{{selectedMapLot}}" bindtap="onMapSheetNavigate">导航 ›</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 右下角 列表/地图 视图切换浮钮 -->
+  <view class="view-toggle-fab" bindtap="onToggleViewMode">
+    <text class="fab-icon">{{viewMode === 'list' ? '🗺️' : '📋'}}</text>
+    <text class="fab-text">{{viewMode === 'list' ? '地图' : '列表'}}</text>
+  </view>
+</view>

@@ -1,0 +1,110 @@
+<view class="detail-page safe-bottom">
+  <view wx:if="{{loading}}" class="loading-box">正在加载停车场详情...</view>
+
+  <block wx:elif="{{lot}}">
+    <!-- 顶部实拍轮播图（所有图片均已通过独立 AI 同步安全审核） -->
+    <swiper
+      wx:if="{{lot.images && lot.images.length > 0}}"
+      class="cover-swiper"
+      indicator-dots
+      circular
+      indicator-active-color="#0D9488"
+    >
+      <swiper-item wx:for="{{lot.images}}" wx:key="*this">
+        <image
+          class="cover-img"
+          src="{{item}}"
+          mode="aspectFill"
+          data-url="{{item}}"
+          bindtap="onPreviewImage"
+        />
+      </swiper-item>
+    </swiper>
+    <view wx:else class="cover-empty">
+      <text class="cover-empty-icon">P</text>
+      <text class="cover-empty-text">暂无实拍图 · 欢迎通过纠错补充现场价目表</text>
+    </view>
+
+    <!-- 温和纠错提示横幅 -->
+    <view wx:if="{{lot.pending_correction_count > 0}}" class="correction-notice">
+      ⚠️ 已有 {{lot.pending_correction_count}} 位车主反馈该车场政策可能变动，管理员正在核实中，到场请以最新公示为准
+    </view>
+
+    <view class="content-wrap">
+      <!-- 核心标题与地址 -->
+      <view class="card">
+        <view class="title-header">
+          <text class="lot-title">{{lot.name}}</text>
+          <text class="tag {{statusMeta.className}}">{{statusMeta.text}}</text>
+        </view>
+
+        <view class="address-box row-between" bindtap="onNavigate">
+          <view class="address-left">
+            <text class="address-line">📍 {{lot.city}} {{lot.district}} · {{lot.address}}</text>
+            <text wx:if="{{distanceText}}" class="muted">距参考位置约 {{distanceText}}</text>
+          </view>
+          <text class="nav-link">导航 ›</text>
+        </view>
+
+        <view wx:if="{{policyLabels.length > 0}}" class="policy-list">
+          <text wx:for="{{policyLabels}}" wx:key="*this" class="tag tag-policy">{{item}}</text>
+        </view>
+      </view>
+
+      <!-- 收费标准与车位卡片 -->
+      <view class="card">
+        <view class="section-title">收费与车位信息</view>
+        <view class="metrics-grid">
+          <view class="metric-item">
+            <text class="metric-value">{{lot.hourly_price === 0 ? '免费' : (lot.hourly_price !== null ? '¥' + lot.hourly_price + '/时' : '未知')}}</text>
+            <text class="metric-label">参考时价</text>
+          </view>
+          <view class="metric-item">
+            <text class="metric-value">{{lot.daily_cap === 0 ? '免费' : (lot.daily_cap !== null ? '¥' + lot.daily_cap : '未知')}}</text>
+            <text class="metric-label">24h封顶</text>
+          </view>
+          <view class="metric-item">
+            <text class="metric-value">{{lot.monthly_price !== null ? '¥' + lot.monthly_price : '暂无'}}</text>
+            <text class="metric-label">月卡参考</text>
+          </view>
+          <view class="metric-item">
+            <text class="metric-value">{{lot.estimated_spaces ? '约' + lot.estimated_spaces : '未知'}}</text>
+            <text class="metric-label">预估车位</text>
+          </view>
+        </view>
+        <view class="fee-desc-box">
+          <text class="fee-desc-label">收费与减免细则：</text>
+          <text class="fee-desc-text">{{lot.fee_desc}}</text>
+        </view>
+      </view>
+
+      <!-- 充电桩详情 -->
+      <view class="card">
+        <view class="section-title">新能源充电设施</view>
+        <view class="row-between">
+          <text class="charger-status {{lot.has_charger ? 'has-charger' : ''}}">{{chargerText}}</text>
+          <text class="muted">{{lot.has_charger ? '充电免停规则详见上方政策标签' : '建议提前确认电量'}}</text>
+        </view>
+      </view>
+
+      <!-- 车场简介 -->
+      <view wx:if="{{lot.description}}" class="card">
+        <view class="section-title">车主攻略与简介</view>
+        <text class="desc-text">{{lot.description}}</text>
+      </view>
+    </view>
+
+    <!-- 底部固定操作栏 -->
+    <view class="bottom-bar">
+      <view class="bar-action" bindtap="onToggleFavorite">
+        <text class="bar-icon">{{isFavorited ? '⭐' : '☆'}}</text>
+        <text class="bar-label">{{isFavorited ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="bar-action" bindtap="onGoCorrection">
+        <text class="bar-icon">🛠️</text>
+        <text class="bar-label">政策纠错</text>
+      </view>
+      <button class="btn-primary bar-nav-btn" bindtap="onNavigate">导航前往</button>
+    </view>
+  </block>
+</view>

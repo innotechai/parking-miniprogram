@@ -1,0 +1,148 @@
+.admin-page {
+  min-height: 100vh;
+}
+
+.tabs-bar {
+  display: flex;
+  flex-direction: row;
+  background-color: #FFFFFF;
+  border-bottom: 1rpx solid #E2E8F0;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  font-size: 27rpx;
+  color: #64748B;
+  border-bottom: 4rpx solid transparent;
+}
+
+.tab-active {
+  color: #0D9488;
+  font-weight: 700;
+  border-bottom-color: #0D9488;
+}
+
+.wrap {
+  padding: 20rpx 24rpx 60rpx;
+}
+
+.state-tip {
+  text-align: center;
+  color: #64748B;
+  padding: 60rpx 0;
+}
+
+.item-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #0F172A;
+  flex: 1;
+  margin-right: 12rpx;
+}
+
+.info-line {
+  display: block;
+  font-size: 25rpx;
+  color: #334155;
+  margin-bottom: 6rpx;
+}
+
+.compare-box {
+  background-color: #F8FAFC;
+  border-radius: 10rpx;
+  padding: 14rpx;
+  margin-bottom: 12rpx;
+}
+
+.compare-new {
+  background-color: #FFFBEB;
+}
+
+.compare-label {
+  display: block;
+  font-size: 22rpx;
+  color: #64748B;
+  margin-bottom: 4rpx;
+}
+
+.compare-text {
+  font-size: 25rpx;
+  color: #1E293B;
+}
+
+.evidence-imgs {
+  display: flex;
+  flex-direction: row;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
+}
+
+.evidence-img {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 10rpx;
+}
+
+.edit-panel {
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx dashed #E2E8F0;
+}
+
+.edit-input {
+  background-color: #F8FAFC;
+  border: 1rpx solid #CBD5E1;
+  border-radius: 10rpx;
+  padding: 12rpx 16rpx;
+  height: 72rpx;
+  font-size: 25rpx;
+  margin-bottom: 12rpx;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12rpx;
+}
+
+.actions-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #F1F5F9;
+}
+
+.action-link {
+  color: #0284C7;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.action-btns {
+  display: flex;
+  flex-direction: row;
+  gap: 14rpx;
+}
+
+.btn-reject {
+  padding: 12rpx 26rpx;
+  border-radius: 999rpx;
+  background-color: #FEE2E2;
+  color: #B91C1C;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.btn-approve {
+  padding: 12rpx 28rpx;
+  border-radius: 999rpx;
+  background-color: #0D9488;
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+}

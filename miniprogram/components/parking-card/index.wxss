@@ -1,0 +1,183 @@
+.parking-card {
+  background-color: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 18rpx;
+  box-shadow: 0 4rpx 18rpx rgba(15, 23, 42, 0.05);
+}
+
+.parking-card-compact {
+  margin-bottom: 0;
+  box-shadow: none;
+  padding: 16rpx 8rpx;
+}
+
+.card-main {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.lot-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #0F172A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.status-badge {
+  flex-shrink: 0;
+  font-size: 20rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
+
+.tag-verified {
+  background-color: #DCFCE7;
+  color: #15803D;
+}
+
+.tag-unverified {
+  background-color: #FFEDD5;
+  color: #C2410C;
+}
+
+.price-row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.price-highlight {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0D9488;
+}
+
+.distance-text {
+  font-size: 24rpx;
+  color: #64748B;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.tags-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 10rpx;
+}
+
+.pill {
+  font-size: 21rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.pill-policy {
+  background-color: #FEF3C7;
+  color: #B45309;
+  font-weight: 500;
+}
+
+.pill-charger {
+  background-color: #E0F2FE;
+  color: #0369A1;
+  font-weight: 500;
+}
+
+.pill-none {
+  background-color: #F1F5F9;
+  color: #64748B;
+}
+
+.pill-more {
+  background-color: #F8FAFC;
+  color: #64748B;
+}
+
+.address-row {
+  margin-top: 4rpx;
+}
+
+.address-text {
+  font-size: 23rpx;
+  color: #64748B;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.card-side {
+  width: 128rpx;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.thumb-img {
+  width: 128rpx;
+  height: 96rpx;
+  border-radius: 12rpx;
+  background-color: #E2E8F0;
+}
+
+.thumb-placeholder {
+  width: 128rpx;
+  height: 96rpx;
+  border-radius: 12rpx;
+  background: linear-gradient(135deg, #CCFBF1 0%, #E0F2FE 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-icon {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #0D9488;
+  line-height: 1.1;
+}
+
+.thumb-sub {
+  font-size: 18rpx;
+  color: #0F766E;
+}
+
+.nav-mini-btn {
+  width: 100%;
+  padding: 8rpx 0;
+  text-align: center;
+  border-radius: 999rpx;
+  background-color: #F0FDFA;
+  border: 1rpx solid #99F6E4;
+  color: #0D9488;
+  font-size: 22rpx;
+  font-weight: 600;
+}

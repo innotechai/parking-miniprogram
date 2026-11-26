@@ -1,0 +1,51 @@
+<view class="correction-page safe-bottom">
+  <view class="wrap">
+    <view class="card target-card">
+      <text class="muted">正在纠错的停车场</text>
+      <text class="target-name">{{parkingName}}</text>
+    </view>
+
+    <view class="card">
+      <view class="card-title required">问题类型（可多选）</view>
+      <view class="chips-wrap">
+        <view
+          wx:for="{{typeOptions}}"
+          wx:key="code"
+          data-code="{{item.code}}"
+          class="type-chip {{typeSelectedMap[item.code] ? 'type-chip-on' : ''}}"
+          bindtap="onToggleType"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title required">最新情况说明（10-300字）</view>
+      <textarea
+        class="textarea-box"
+        value="{{content}}"
+        maxlength="300"
+        placeholder="请详细说明最新的收费标准、充电免停政策变化或错误点，帮助其他车主避坑..."
+        bindinput="onContentInput"
+      />
+      <view class="char-count muted">{{content.length}}/300</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">现场凭证图片（选填，最多3张）</view>
+      <view class="images-grid">
+        <view wx:for="{{localImages}}" wx:key="*this" class="img-box">
+          <image class="preview-img" src="{{item}}" mode="aspectFill" />
+          <view class="img-del" data-index="{{index}}" bindtap="onRemoveImage">×</view>
+        </view>
+        <view wx:if="{{localImages.length < 3}}" class="img-add" bindtap="onChooseImages">
+          <text class="img-add-plus">+</text>
+          <text class="img-add-tip">拍收费牌</text>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn-primary submit-btn" disabled="{{submitting}}" bindtap="onSubmit">
+      {{submitting ? 'AI 安全审核中...' : '提交政策纠错'}}
+    </button>
+  </view>
+</view>

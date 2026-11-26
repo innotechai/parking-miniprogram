@@ -1,0 +1,52 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/detail/detail",
+    "pages/publish/publish",
+    "pages/correction/correction",
+    "pages/profile/profile",
+    "pages/admin/admin"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#0D9488",
+    "navigationBarTitleText": "省钱停 · 充电免停",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F4F7F6"
+  },
+  "tabBar": {
+    "color": "#64748B",
+    "selectedColor": "#0D9488",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "找车位"
+      },
+      {
+        "pagePath": "pages/publish/publish",
+        "text": "发布车场"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "getFuzzyLocation",
+    "chooseLocation"
+  ],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于展示您周边的低价停车场、计算直线距离及地图导航"
+    },
+    "scope.userFuzzyLocation": {
+      "desc": "用于识别您当前所在城市并推荐周边低价停车场"
+    }
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

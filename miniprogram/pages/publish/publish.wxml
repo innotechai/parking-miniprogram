@@ -1,0 +1,203 @@
+<view class="publish-page safe-bottom">
+  <view class="notice-bar">
+    🛡️ 所有发布内容均经独立多模态 AI 实时合规审核后直接上线，并标记为“待核实”
+  </view>
+
+  <view class="form-wrap">
+    <!-- 位置与名称 -->
+    <view class="card">
+      <view class="card-title">基础信息</view>
+
+      <view class="form-item">
+        <text class="label required">停车场位置（点击地图选点）</text>
+        <view class="location-picker" bindtap="onChooseLocation">
+          <view class="location-text">
+            <text wx:if="{{form.address}}" class="addr-main">{{form.city}} {{form.district}} · {{form.address}}</text>
+            <text wx:else class="placeholder-text">点击打开地图精准选点（自动识别100米内重复车场）</text>
+          </view>
+          <text class="picker-arrow">选点 ›</text>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="label required">停车场名称</text>
+        <input
+          class="input-box"
+          value="{{form.name}}"
+          data-field="name"
+          maxlength="40"
+          placeholder="例如：深圳湾万象城地下停车场"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="label">详细地址补充</text>
+        <input
+          class="input-box"
+          value="{{form.address}}"
+          data-field="address"
+          maxlength="120"
+          placeholder="选点后可微调具体出入口位置"
+          bindinput="onFieldInput"
+        />
+      </view>
+    </view>
+
+    <!-- 收费与车位 -->
+    <view class="card">
+      <view class="card-title">收费标准与车位</view>
+
+      <view class="form-item">
+        <text class="label required">临停收费标准说明</text>
+        <textarea
+          class="textarea-box"
+          value="{{form.fee_desc}}"
+          data-field="fee_desc"
+          maxlength="200"
+          placeholder="例如：前30分钟免费，之后5元/小时，24小时封顶40元；新能源充电免2小时"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="grid-2">
+        <view class="form-item">
+          <text class="label">参考时价（元/时）</text>
+          <input
+            class="input-box"
+            type="digit"
+            value="{{form.hourly_price}}"
+            data-field="hourly_price"
+            placeholder="免费填0"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="form-item">
+          <text class="label">24h封顶价（元）</text>
+          <input
+            class="input-box"
+            type="digit"
+            value="{{form.daily_cap}}"
+            data-field="daily_cap"
+            placeholder="选填"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+
+      <view class="grid-2">
+        <view class="form-item">
+          <text class="label">月卡价格（元/月）</text>
+          <input
+            class="input-box"
+            type="digit"
+            value="{{form.monthly_price}}"
+            data-field="monthly_price"
+            placeholder="未知可留空"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="form-item">
+          <text class="label">预估车位数（个）</text>
+          <input
+            class="input-box"
+            type="number"
+            value="{{form.estimated_spaces}}"
+            data-field="estimated_spaces"
+            placeholder="如 300"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 充电桩信息 -->
+    <view class="card">
+      <view class="row-between">
+        <text class="card-title" style="margin-bottom:0;">是否有充电桩</text>
+        <switch checked="{{form.has_charger}}" color="#0D9488" bindchange="onToggleHasCharger" />
+      </view>
+
+      <view wx:if="{{form.has_charger}}" class="charger-section">
+        <text class="label required" style="margin-top:16rpx;">充电桩类型（可多选）</text>
+        <view class="chips-wrap">
+          <view
+            wx:for="{{chargerOptions}}"
+            wx:key="code"
+            data-code="{{item.code}}"
+            class="select-chip {{chargerSelectedMap[item.code] ? 'chip-charger-on' : ''}}"
+            bindtap="onToggleChargerType"
+          >⚡ {{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 免费/优惠政策标签 -->
+    <view class="card">
+      <view class="card-title">免费与优惠政策标签</view>
+      <view class="chips-wrap">
+        <view
+          wx:for="{{presetPolicies}}"
+          wx:key="code"
+          data-code="{{item.code}}"
+          class="select-chip {{policySelectedMap[item.code] ? 'chip-policy-on' : ''}}"
+          bindtap="onTogglePolicyTag"
+        >{{item.label}}</view>
+
+        <view
+          wx:for="{{customTags}}"
+          wx:key="*this"
+          data-tag="{{item}}"
+          class="select-chip chip-policy-on"
+          bindtap="onRemoveCustomTag"
+        >{{item}} ×</view>
+      </view>
+
+      <view class="custom-tag-row">
+        <input
+          class="input-box custom-tag-input"
+          value="{{form.custom_tag_input}}"
+          data-field="custom_tag_input"
+          maxlength="12"
+          placeholder="自定义标签（如：周末免费3小时）"
+          bindinput="onFieldInput"
+        />
+        <view class="add-tag-btn" bindtap="onAddCustomTag">添加</view>
+      </view>
+    </view>
+
+    <!-- 简介与实拍图片 -->
+    <view class="card">
+      <view class="card-title">停车场简介与现场实拍</view>
+      <view class="form-item">
+        <text class="label">停车攻略/简介（限300字）</text>
+        <textarea
+          class="textarea-box"
+          value="{{form.description}}"
+          data-field="description"
+          maxlength="300"
+          placeholder="可补充：入口好不好找、充电怎么领免停券、限高等实用信息"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="label">现场图片（最多6张，建议拍收费牌与充电桩）</text>
+        <view class="images-grid">
+          <view wx:for="{{localImages}}" wx:key="*this" class="img-box">
+            <image class="preview-img" src="{{item}}" mode="aspectFill" />
+            <view class="img-del" data-index="{{index}}" bindtap="onRemoveImage">×</view>
+          </view>
+          <view wx:if="{{localImages.length < 6}}" class="img-add" bindtap="onChooseImages">
+            <text class="img-add-plus">+</text>
+            <text class="img-add-tip">上传图片</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn-primary submit-btn" disabled="{{submitting}}" bindtap="onSubmit">
+      {{submitting ? 'AI 安全审核并发布中...' : '立即发布省钱车场'}}
+    </button>
+  </view>
+</view>

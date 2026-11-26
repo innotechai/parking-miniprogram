@@ -1,0 +1,38 @@
+<view class="parking-card {{compact ? 'parking-card-compact' : ''}}" bindtap="onCardTap">
+  <view class="card-main">
+    <view class="card-body">
+      <view class="title-row">
+        <text class="lot-name">{{item.name}}</text>
+        <text class="status-badge {{statusMeta.className}}">{{statusMeta.text}}</text>
+      </view>
+
+      <view class="price-row">
+        <text class="price-highlight">{{priceText}}</text>
+        <text wx:if="{{distanceText}}" class="distance-text">距 {{distanceText}}</text>
+      </view>
+
+      <view class="tags-row">
+        <text
+          wx:for="{{visibleTags}}"
+          wx:key="*this"
+          class="pill pill-policy"
+        >{{item}}</text>
+        <text wx:if="{{extraTagCount > 0}}" class="pill pill-more">+{{extraTagCount}}</text>
+        <text class="pill {{item.has_charger ? 'pill-charger' : 'pill-none'}}">{{chargerText}}</text>
+      </view>
+
+      <view wx:if="{{!compact}}" class="address-row">
+        <text class="address-text">{{item.address}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{!compact}}" class="card-side">
+      <image wx:if="{{thumbUrl}}" class="thumb-img" src="{{thumbUrl}}" mode="aspectFill" />
+      <view wx:else class="thumb-placeholder">
+        <text class="thumb-icon">P</text>
+        <text class="thumb-sub">{{item.has_charger ? '含充电' : '停车场'}}</text>
+      </view>
+      <view class="nav-mini-btn" catchtap="onNavigateTap">导航</view>
+    </view>
+  </view>
+</view>

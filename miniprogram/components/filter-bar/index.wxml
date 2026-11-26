@@ -1,0 +1,39 @@
+<view class="filter-bar">
+  <scroll-view class="chips-scroll" scroll-x enable-flex>
+    <view class="chips-track">
+      <view
+        class="chip {{hasChargerOnly ? 'chip-charger-active' : ''}}"
+        bindtap="onToggleHasCharger"
+      >⚡ 有充电桩</view>
+
+      <view
+        wx:for="{{chargerTypes}}"
+        wx:key="code"
+        data-code="{{item.code}}"
+        class="chip {{chargerSelectedMap[item.code] ? 'chip-charger-active' : ''}}"
+        bindtap="onToggleChargerType"
+      >{{item.label}}</view>
+
+      <view
+        wx:for="{{policyTags}}"
+        wx:key="code"
+        data-code="{{item.code}}"
+        class="chip {{policySelectedMap[item.code] ? 'chip-policy-active' : ''}}"
+        bindtap="onTogglePolicy"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="sort-row">
+    <view class="sort-tabs">
+      <view
+        wx:for="{{sortOptions}}"
+        wx:key="value"
+        data-value="{{item.value}}"
+        class="sort-item {{sortBy === item.value ? 'sort-item-active' : ''}}"
+        bindtap="onSortTap"
+      >{{item.label}}</view>
+    </view>
+    <text wx:if="{{hasAnyFilter}}" class="reset-btn" bindtap="onResetAll">清空筛选</text>
+  </view>
+</view>

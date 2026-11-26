@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "parking-card": "/components/parking-card/index",
+    "filter-bar": "/components/filter-bar/index"
+  },
+  "enablePullDownRefresh": true,
+  "navigationBarTitleText": "省钱停 · 找便宜车位"
+}

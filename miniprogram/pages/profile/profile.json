@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "parking-card": "/components/parking-card/index"
+  },
+  "navigationBarTitleText": "我的 · 车主中心"
+}

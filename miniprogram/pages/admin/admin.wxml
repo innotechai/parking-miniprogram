@@ -1,0 +1,184 @@
+<view class="admin-page safe-bottom">
+  <view class="tabs-bar">
+    <view
+      class="tab-item {{activeTab === 'unverified' ? 'tab-active' : ''}}"
+      data-tab="unverified"
+      bindtap="onTabChange"
+    >待核实车场 ({{unverifiedList.length}})</view>
+    <view
+      class="tab-item {{activeTab === 'corrections' ? 'tab-active' : ''}}"
+      data-tab="corrections"
+      bindtap="onTabChange"
+    >纠错工单 ({{correctionList.length}})</view>
+  </view>
+
+  <view class="wrap">
+    <view wx:if="{{loading}}" class="state-tip">正在加载审核队列...</view>
+
+    <!-- 待核实车场队列 -->
+    <block wx:elif="{{activeTab === 'unverified'}}">
+      <view wx:if="{{unverifiedList.length === 0}}" class="card state-tip">暂无待核实停车场 🎉</view>
+      <view wx:for="{{unverifiedList}}" wx:key="id" class="card">
+        <view class="row-between" style="margin-bottom:10rpx;">
+          <text class="item-title">{{item.name}}</text>
+          <text class="tag tag-unverified">待核实</text>
+        </view>
+        <text class="muted" style="display:block;margin-bottom:8rpx;">{{item.city}} {{item.district}} · {{item.address}}</text>
+        <text class="info-line">收费：{{item.fee_desc}}</text>
+        <text wx:if="{{item.policyLabels}}" class="info-line">政策：{{item.policyLabels}}</text>
+        <text wx:if="{{item.has_charger}}" class="info-line">充电桩：{{item.chargerLabels || '有'}}</text>
+
+        <!-- 在线修正表单 -->
+        <view wx:if="{{editingId === item.id}}" class="edit-panel">
+          <input
+            class="edit-input"
+            value="{{editForm.fee_desc}}"
+            data-field="fee_desc"
+            placeholder="修正收费说明"
+            bindinput="onEditInput"
+          />
+          <view class="grid-2">
+            <input
+              class="edit-input"
+              type="digit"
+              value="{{editForm.hourly_price}}"
+              data-field="hourly_price"
+              placeholder="时价(元)"
+              bindinput="onEditInput"
+            />
+            <input
+              class="edit-input"
+              type="digit"
+              value="{{editForm.monthly_price}}"
+              data-field="monthly_price"
+              placeholder="月卡(元)"
+              bindinput="onEditInput"
+            />
+          </view>
+        </view>
+
+        <view class="actions-row">
+          <view
+            class="action-link"
+            data-id="{{item.id}}"
+            data-fee-desc="{{item.fee_desc}}"
+            data-hourly-price="{{item.hourly_price}}"
+            data-monthly-price="{{item.monthly_price}}"
+            bindtap="onOpenEdit"
+          >{{editingId === item.id ? '收起修改' : '修改字段'}}</view>
+
+          <view class="action-btns">
+            <view
+              class="btn-reject"
+              data-id="{{item.id}}"
+              data-decision="rejected"
+              bindtap="onReviewParking"
+            >下架</view>
+            <view
+              class="btn-approve"
+              data-id="{{item.id}}"
+              data-decision="verified"
+              bindtap="onReviewParking"
+            >核实通过</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 纠错工单队列 -->
+    <block wx:else>
+      <view wx:if="{{correctionList.length === 0}}" class="card state-tip">暂无待处理纠错工单 🎉</view>
+      <view wx:for="{{correctionList}}" wx:key="id" class="card">
+        <view class="row-between" style="margin-bottom:10rpx;">
+          <text class="item-title">{{item.parking_name}}</text>
+          <text class="tag tag-policy">{{item.typeLabels}}</text>
+        </view>
+
+        <view class="compare-box">
+          <text class="compare-label">原车场收费：</text>
+          <text class="compare-text">{{item.parking_lots ? item.parking_lots.fee_desc : '未知'}}</text>
+        </view>
+
+        <view class="compare-box compare-new">
+          <text class="compare-label">车主纠错说明：</text>
+          <text class="compare-text">{{item.content}}</text>
+        </view>
+
+        <view wx:if="{{item.images && item.images.length > 0}}" class="evidence-imgs">
+          <image
+            wx:for="{{item.images}}"
+            wx:for-item="img"
+            wx:key="*this"
+            class="evidence-img"
+            src="{{img}}"
+            mode="aspectFill"
+            data-url="{{img}}"
+            data-urls="{{item.images}}"
+            bindtap="onPreviewImage"
+          />
+        </view>
+
+        <view wx:if="{{editingId === item.id}}" class="edit-panel">
+          <input
+            class="edit-input"
+            value="{{editForm.fee_desc}}"
+            data-field="fee_desc"
+            placeholder="更新后收费说明"
+            bindinput="onEditInput"
+          />
+          <view class="grid-2">
+            <input
+              class="edit-input"
+              type="digit"
+              value="{{editForm.hourly_price}}"
+              data-field="hourly_price"
+              placeholder="更新后时价"
+              bindinput="onEditInput"
+            />
+            <input
+              class="edit-input"
+              type="digit"
+              value="{{editForm.monthly_price}}"
+              data-field="monthly_price"
+              placeholder="更新后月卡"
+              bindinput="onEditInput"
+            />
+          </view>
+          <input
+            class="edit-input"
+            value="{{editForm.reviewer_note}}"
+            data-field="reviewer_note"
+            placeholder="给提交者的处理备注（选填）"
+            bindinput="onEditInput"
+          />
+        </view>
+
+        <view class="actions-row">
+          <view
+            class="action-link"
+            data-id="{{item.id}}"
+            data-fee-desc="{{item.parking_lots ? item.parking_lots.fee_desc : ''}}"
+            data-hourly-price="{{item.parking_lots ? item.parking_lots.hourly_price : ''}}"
+            data-monthly-price="{{item.parking_lots ? item.parking_lots.monthly_price : ''}}"
+            bindtap="onOpenEdit"
+          >{{editingId === item.id ? '收起编辑' : '编辑更新信息'}}</view>
+
+          <view class="action-btns">
+            <view
+              class="btn-reject"
+              data-id="{{item.id}}"
+              data-decision="dismissed"
+              bindtap="onReviewCorrection"
+            >忽略</view>
+            <view
+              class="btn-approve"
+              data-id="{{item.id}}"
+              data-decision="adopted"
+              bindtap="onReviewCorrection"
+            >采纳更新</view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

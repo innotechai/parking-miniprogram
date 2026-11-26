@@ -1,0 +1,210 @@
+.detail-page {
+  min-height: 100vh;
+  padding-bottom: 160rpx;
+}
+
+.loading-box {
+  padding: 120rpx 0;
+  text-align: center;
+  color: #64748B;
+}
+
+.cover-swiper {
+  width: 100%;
+  height: 400rpx;
+}
+
+.cover-img {
+  width: 100%;
+  height: 100%;
+}
+
+.cover-empty {
+  height: 260rpx;
+  background: linear-gradient(135deg, #0D9488 0%, #0284C7 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+.cover-empty-icon {
+  font-size: 64rpx;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.cover-empty-text {
+  font-size: 24rpx;
+  opacity: 0.9;
+  margin-top: 8rpx;
+}
+
+.correction-notice {
+  background-color: #FFFBEB;
+  color: #B45309;
+  border-bottom: 1rpx solid #FDE68A;
+  padding: 16rpx 24rpx;
+  font-size: 24rpx;
+}
+
+.content-wrap {
+  padding: 20rpx 24rpx;
+}
+
+.title-header {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 18rpx;
+}
+
+.lot-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #0F172A;
+  flex: 1;
+}
+
+.address-box {
+  padding: 16rpx 0;
+  border-top: 1rpx solid #F1F5F9;
+  border-bottom: 1rpx solid #F1F5F9;
+}
+
+.address-left {
+  flex: 1;
+  padding-right: 16rpx;
+}
+
+.address-line {
+  display: block;
+  font-size: 26rpx;
+  color: #334155;
+  margin-bottom: 4rpx;
+}
+
+.nav-link {
+  color: #0D9488;
+  font-weight: 600;
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+
+.policy-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 18rpx;
+}
+
+.section-title {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 18rpx;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12rpx;
+  background-color: #F8FAFC;
+  border-radius: 14rpx;
+  padding: 18rpx 12rpx;
+  margin-bottom: 18rpx;
+}
+
+.metric-item {
+  text-align: center;
+}
+
+.metric-value {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0D9488;
+}
+
+.metric-label {
+  display: block;
+  font-size: 21rpx;
+  color: #64748B;
+  margin-top: 4rpx;
+}
+
+.fee-desc-box {
+  background-color: #F0FDFA;
+  border-radius: 12rpx;
+  padding: 18rpx;
+}
+
+.fee-desc-label {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #0F766E;
+  margin-bottom: 6rpx;
+}
+
+.fee-desc-text {
+  font-size: 26rpx;
+  color: #1E293B;
+}
+
+.charger-status {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.has-charger {
+  color: #0369A1;
+}
+
+.desc-text {
+  font-size: 26rpx;
+  color: #334155;
+  line-height: 1.6;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #FFFFFF;
+  border-top: 1rpx solid #E2E8F0;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.bar-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 96rpx;
+}
+
+.bar-icon {
+  font-size: 36rpx;
+  line-height: 1.1;
+}
+
+.bar-label {
+  font-size: 21rpx;
+  color: #475569;
+  margin-top: 4rpx;
+}
+
+.bar-nav-btn {
+  flex: 1;
+}

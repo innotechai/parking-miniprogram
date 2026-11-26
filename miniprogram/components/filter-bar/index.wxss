@@ -1,0 +1,73 @@
+.filter-bar {
+  background-color: #FFFFFF;
+  border-bottom: 1rpx solid #E2E8F0;
+  padding: 12rpx 0 14rpx;
+}
+
+.chips-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.chips-track {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 24rpx;
+  gap: 12rpx;
+}
+
+.chip {
+  flex-shrink: 0;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  background-color: #F1F5F9;
+  color: #475569;
+  border: 1rpx solid transparent;
+}
+
+.chip-policy-active {
+  background-color: #FEF3C7;
+  color: #B45309;
+  border-color: #F59E0B;
+  font-weight: 600;
+}
+
+.chip-charger-active {
+  background-color: #E0F2FE;
+  color: #0369A1;
+  border-color: #0284C7;
+  font-weight: 600;
+}
+
+.sort-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 24rpx 0;
+}
+
+.sort-tabs {
+  display: flex;
+  flex-direction: row;
+  gap: 28rpx;
+}
+
+.sort-item {
+  font-size: 24rpx;
+  color: #64748B;
+  padding-bottom: 4rpx;
+}
+
+.sort-item-active {
+  color: #0D9488;
+  font-weight: 600;
+  border-bottom: 4rpx solid #0D9488;
+}
+
+.reset-btn {
+  font-size: 23rpx;
+  color: #0D9488;
+}
